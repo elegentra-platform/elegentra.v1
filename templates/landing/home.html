@@ -55,6 +55,7 @@
       {% endif %}
     {% endwith %}
     <div class="content">
+      {% if categories %}<span class="card-medal"><img src="{{ categories.0.icon }}" alt=""></span>{% endif %}
       <span class="tag"><i></i>Beauty &amp; wellness discovery</span>
       <h1>Find a salon<br>you'll <span class="serif">love.</span></h1>
       <p class="sub">Real photos, honest reviews and clear prices from verified salons near you. When one feels right, talk to them directly on WhatsApp.</p>
@@ -68,8 +69,8 @@
         <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8Z"/></svg>Real reviews</span>
         <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12Z"/></svg>Direct WhatsApp</span>
       </div>
+      <a class="cue" href="#about" aria-label="Scroll down"><span></span>Scroll</a>
     </div>
-    <a class="cue" href="#about" aria-label="Scroll down"><span></span>Scroll</a>
   </section>
 
   <!-- Why -->

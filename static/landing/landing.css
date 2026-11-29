@@ -229,3 +229,41 @@ img{display:block;max-width:100%}
 }
 @media (max-width:560px){.closing .h2 br{display:none}}
 .founder-chip{bottom:9%}
+
+/* ---- hero refinements ---- */
+/* scroll cue now sits in the flow, under the pills, so it never overlaps them */
+.cue{position:relative;left:auto;bottom:auto;transform:none;display:inline-grid;margin:44px auto 0}
+.hero{padding:112px 20px 56px}
+.hero h1{font-size:clamp(46px,min(7.4vw,10.5vh),96px)}
+.card-medal{display:none}
+.top nav .sm{display:none}
+
+/* ---- phones: our partner-page mobile style ---- */
+@media (max-width:720px){
+  .top .wrap{padding:16px 0 12px}
+  .logo{font-size:28px}
+  .top nav a.ghost{min-height:40px;padding:0 15px;font-size:14px}
+  .top nav .lg{display:none}
+  .top nav .sm{display:inline}
+
+  .hero{display:block;min-height:auto;padding:84px 12px 8px}
+  .hero .float{display:none}
+  .hero .glow.g3{display:none}
+  .hero .content{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+    min-height:calc(100svh - 104px);padding:34px 22px 28px;text-align:left;border-radius:30px;
+    border:1px solid rgba(0,0,0,.06);background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(249,242,234,.88));
+    box-shadow:0 20px 44px rgba(0,0,0,.06)}
+  .hero .content:after{content:'';position:absolute;left:-40px;bottom:-50px;width:170px;height:170px;border-radius:999px;background:rgba(226,231,239,.8);filter:blur(22px);pointer-events:none}
+  .card-medal{display:block;position:absolute;right:-26px;top:-26px;width:104px;height:104px;border-radius:999px;overflow:hidden;
+    background:#f6ead6;box-shadow:0 16px 34px rgba(90,64,24,.18),inset 0 0 0 1px rgba(255,255,255,.7)}
+  .card-medal img{width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
+  .hero .tag{align-self:flex-start;position:relative;z-index:1;min-height:32px;padding:0 12px;font-size:10.5px;letter-spacing:.14em}
+  .hero h1{position:relative;z-index:1;margin-top:18px;max-width:9ch;font-size:clamp(46px,14vw,60px);line-height:.94;letter-spacing:-.075em}
+  .hero p.sub{position:relative;z-index:1;margin:18px 0 0;max-width:30ch;font-size:15.5px;line-height:1.7}
+  .hero .actions{position:relative;z-index:1;flex-direction:column;align-items:stretch;margin-top:26px;width:100%}
+  .hero .actions .btn{width:100%;min-height:54px}
+  .hero .pills{position:relative;z-index:1;justify-content:flex-start;gap:8px;margin-top:16px}
+  .hero .pill{min-height:34px;padding:0 12px;font-size:12.5px;background:rgba(255,255,255,.7)}
+  .hero .cue{display:none}
+  .founder-chip{display:none}
+}

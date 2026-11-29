@@ -19,7 +19,7 @@
       <nav aria-label="Main">
         <a href="{{ pricing_url }}" class="hide-sm">Pricing</a>
         <a href="{{ register_url }}" class="hide-sm">Log in</a>
-        <a href="{{ register_url }}" class="ghost">Create partner account</a>
+        <a href="{{ register_url }}" class="ghost"><span class="lg">Create partner account</span><span class="sm">Get started</span></a>
       </nav>
     </div>
   </header>
@@ -40,6 +40,7 @@
       <div><strong>Founder spots filling</strong><small>{{ founder_left }} left at ₹{{ founder_price }}/month for life</small></div>
     </div>
     <div class="content">
+      {% if categories %}<span class="card-medal"><img src="{{ categories.2.icon }}" alt=""></span>{% endif %}
       <span class="tag"><i></i>Salon partner registration</span>
       <h1>Bring your salon <span class="serif">live.</span></h1>
       <p class="sub">Build a trusted salon presence on Elegentra, reach nearby customers, and let interested clients contact you directly with confidence.</p>
@@ -52,8 +53,8 @@
         <span class="pill">Get direct WhatsApp enquiries</span>
         <span class="pill">Build trust and grow online</span>
       </div>
+      <a class="cue" href="#ready" aria-label="Scroll down"><span></span>Scroll</a>
     </div>
-    <a class="cue" href="#ready" aria-label="Scroll down"><span></span>Scroll</a>
   </section>
 
   <!-- Keep these ready + founder offer -->
