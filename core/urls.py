@@ -14,6 +14,7 @@ urlpatterns = [
     path("sitemap.xml", public_views.sitemap_xml, name="sitemap_xml"),
     re_path(r"^media/(?P<path>.*)$", public_views.media_range_serve, name="media_serve"),
 
+    path('', include('public.landing_urls')),
     path('', include('public.urls')),
 
     path('accounts/', include('allauth.urls')),
