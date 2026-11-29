@@ -24,7 +24,7 @@
   }
   </script>
 </head>
-<body>
+<body class="theme-browse">
 
   <header class="top">
     <div class="wrap">
@@ -33,9 +33,9 @@
         <a href="{{ new_partner_url }}" class="hide-sm">For salons</a>
         <a href="{{ browse_url }}" class="hide-sm">Browse salons</a>
         {% if user.is_authenticated %}
-          <a href="{{ browse_url }}" class="ghost">Open Elegentra</a>
+          <a href="{{ browse_url }}" class="gold-login"><span class="ring"></span><span class="fill"></span><span class="label">Open Elegentra</span></a>
         {% else %}
-          <a href="{{ login_url }}" class="ghost">Log in</a>
+          <a href="{{ login_url }}" class="gold-login"><span class="ring"></span><span class="fill"></span><span class="label">Login</span></a>
         {% endif %}
       </nav>
     </div>
@@ -60,7 +60,7 @@
       <h1>Find a salon<br>you'll <span class="serif">love.</span></h1>
       <p class="sub">Real photos, honest reviews and clear prices from verified salons near you. When one feels right, talk to them directly on WhatsApp.</p>
       <div class="actions">
-        <a class="btn btn-black" href="{{ browse_url }}">Browse salons
+        <a class="btn btn-black btn-primary" href="{{ browse_url }}">Browse salons
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-line" href="#about">See how it works</a>
       </div>
@@ -140,7 +140,7 @@
           <span class="tag"><i></i>Ready when you are</span>
           <h2 class="h2">Your next favourite salon <br>is closer than you <span class="serif">think.</span></h2>
           <div class="actions" style="display:flex;justify-content:center;margin-top:30px">
-            <a class="btn btn-black" href="{{ browse_url }}">Browse salons near you</a>
+            <a class="btn btn-black btn-primary" href="{{ browse_url }}">Browse salons near you</a>
           </div>
         </div>
       </div>

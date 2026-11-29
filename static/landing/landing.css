@@ -299,3 +299,82 @@ img{display:block;max-width:100%}
   .closing .cf1{width:52px;height:52px;left:-12px;top:-12px}
   .closing .cf2{width:60px;height:60px;right:-14px;bottom:-14px}
 }
+
+/* ================= Customer page: matches the browsing page (theme-browse) ================= */
+.theme-browse{
+  --ink:#2E2418;--ink2:#4F3F2E;--text:#5F503F;--muted:#6E5C45;--line:#EFE6D9;--gold:#B58C4E;
+  background:radial-gradient(900px 600px at 0% 0%,rgba(239,230,217,.9) 0%,rgba(239,230,217,0) 62%),
+             radial-gradient(900px 700px at 100% 100%,rgba(239,230,217,.75) 0%,rgba(239,230,217,0) 62%),
+             linear-gradient(135deg,#F7F0EA 0%,#FBF7F6 100%);
+  background-color:#FEFAF7;
+}
+.theme-browse .top .wrap{border-bottom-color:rgba(238,230,218,.8)}
+.theme-browse .top nav a{color:#5F503F}
+.theme-browse .top nav a:hover{background:rgba(255,253,249,.8)}
+
+/* animated gold Login pill (same as the app header) */
+.gold-login{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;padding:1.5px!important;min-height:0!important;margin-left:6px}
+.gold-login .ring{position:absolute;inset:-55%;background:conic-gradient(from 0deg,#8B682A 0deg,#F4DC97 75deg,#B58C4E 150deg,#FFF3CA 230deg,#8B682A 360deg);animation:goldspin 3.5s linear infinite}
+.gold-login .fill{position:absolute;inset:1.5px;border-radius:999px;background:rgba(255,249,239,.95)}
+.gold-login .label{position:relative;display:block;padding:7px 18px;border-radius:999px;font-size:14px;font-weight:600;color:#7B5A23}
+.gold-login:hover{box-shadow:0 0 10px rgba(255,241,200,.8),0 0 22px rgba(245,215,132,.7)}
+.top nav a.gold-login:hover{background:transparent}
+@keyframes goldspin{to{transform:rotate(360deg)}}
+
+/* soft beige glows instead of blue-grey */
+.theme-browse .glow.g1{background:rgba(241,221,178,.55)}
+.theme-browse .glow.g2{background:rgba(232,207,154,.45)}
+.theme-browse .glow.g3{background:rgba(255,253,249,.9)}
+
+/* type: softer, like the browse page */
+.theme-browse .hero h1{font-weight:650;letter-spacing:-.045em;color:#2E2418}
+.theme-browse .h2{font-weight:650;letter-spacing:-.04em;color:#2E2418}
+.theme-browse .hero h1 .serif,.theme-browse .h2 .serif{background:linear-gradient(180deg,#CFA75C 0%,#9A7536 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.theme-browse .lead,.theme-browse .hero p.sub{color:#6E5C45}
+
+/* buttons: gold like "Chat on WhatsApp", cream secondary */
+.theme-browse .btn-primary{background:linear-gradient(135deg,#DDBE76 0%,#C29A4D 55%,#B08A45 100%);color:#3A2A12;box-shadow:0 14px 30px rgba(181,140,78,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+.theme-browse .btn-primary:hover{box-shadow:0 20px 40px rgba(181,140,78,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+.theme-browse .btn-line{background:#FFFDF9;border:1px solid #E4D7C4;color:#5F503F;box-shadow:0 10px 24px rgba(74,56,30,.08)}
+
+/* tags + chips like the category row */
+.theme-browse .tag{border-color:#EFE6D9;background:rgba(255,253,249,.75);color:#9A7B47;letter-spacing:.2em}
+.theme-browse .pill{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);color:#2E2418;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.theme-browse .pill:hover{background:rgba(255,255,255,.8)}
+
+/* glass cards with beige borders */
+.theme-browse .panel,.theme-browse .trio .item,.theme-browse .cat,.theme-browse .faq details{
+  border:1px solid #EFE6D9;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);box-shadow:0 1px 3px rgba(74,56,30,.06)}
+.theme-browse .trio .item:hover,.theme-browse .cat:hover{background:rgba(255,255,255,.8);box-shadow:0 18px 40px rgba(74,56,30,.10)}
+.theme-browse .trio .item,.theme-browse .cat{border-radius:24px}
+.theme-browse .faq details{border-radius:20px}
+.theme-browse .faq details[open]{background:rgba(255,255,255,.85)}
+.theme-browse .faq summary{color:#2E2418;font-weight:600}
+.theme-browse .num{color:#B58C4E}
+.theme-browse .trio h3,.theme-browse .cat strong{color:#2E2418;font-weight:600}
+.theme-browse .cat .medal{background:#efe2c6}
+.theme-browse .cat span{color:#9A7B47}
+.theme-browse .closing{background:linear-gradient(180deg,rgba(255,250,244,.85),rgba(247,239,229,.7))}
+.theme-browse .device{border-color:rgba(255,255,255,.65);box-shadow:0 34px 80px rgba(74,56,30,.14)}
+.theme-browse .device .bar{background:#F7F0EA;border-bottom-color:#EFE6D9}
+.theme-browse .cue span:after{background:#B58C4E}
+
+/* footer: the browse page's cream card */
+.theme-browse .footer{margin:110px auto 0;width:min(1180px,calc(100% - 40px));padding:0 0 40px;background:transparent;color:#5F503F}
+.theme-browse .footer > .wrap{width:100%;border:1px solid #E8DECF;border-radius:2rem;padding:40px 36px 26px;
+  background:linear-gradient(180deg,rgba(255,250,244,.95),rgba(247,239,229,.92));box-shadow:0 18px 50px rgba(74,56,30,.08)}
+.theme-browse .footer .logo{color:#4F3F2E;font-size:34px}
+.theme-browse .footer .tagline{color:#6E5C45}
+.theme-browse .fgrid h4{color:#9A7B47;letter-spacing:.24em}
+.theme-browse .fgrid a{color:#5F503F;font-size:14.5px}
+.theme-browse .fgrid a:hover{color:#B58C4E}
+.theme-browse .fbottom{border-top-color:#E8DECF;color:#8a7a63}
+
+@media (max-width:720px){
+  .theme-browse .hero .content{border-color:#EFE6D9;background:linear-gradient(180deg,rgba(255,253,249,.92),rgba(247,239,229,.85))}
+  .theme-browse .hero .content:after{background:rgba(241,221,178,.45)}
+  .theme-browse .hero h1{letter-spacing:-.05em}
+  .theme-browse .footer{width:calc(100% - 24px);margin-top:70px}
+  .theme-browse .footer > .wrap{padding:28px 22px 20px;border-radius:28px}
+  .gold-login .label{padding:6px 15px;font-size:13.5px}
+}
