@@ -1,44 +1,40 @@
+{% load static %}
 <footer class="footer">
   <div class="wrap">
-    <a href="{{ landing_url }}" class="logo serif">Elegentra</a>
-    <div class="fcols">
-      <div>
-        <h4>Elegentra</h4>
-        <a href="{{ landing_url }}#about">About us</a>
-        <a href="{{ browse_url }}">Browse salons</a>
-        <a href="{{ faq_url }}">FAQ</a>
-        <a href="{{ contact_url }}">Contact</a>
+    <div class="fgrid">
+      <div class="brandcol">
+        <a href="{{ landing_url }}" class="logo serif">Elegentra</a>
+        <p class="tagline">Beauty and wellness discovery for trusted local salons.</p>
       </div>
       <div>
-        <h4>For Salons</h4>
+        <h4>Explore</h4>
+        <a href="{{ browse_url }}">Browse salons</a>
+        <a href="{{ landing_url }}#categories">Categories</a>
+        <a href="{{ faq_url }}">FAQ</a>
+      </div>
+      <div>
+        <h4>For salons</h4>
         <a href="{{ new_partner_url }}">Founder Partner</a>
-        <a href="{{ new_partner_url }}">Partner with us</a>
+        <a href="{{ new_partner_url }}">List your salon</a>
         <a href="{{ pricing_url }}">Pricing</a>
       </div>
       <div>
-        <h4>Learn More</h4>
-        <a href="{{ privacy_url }}">Privacy</a>
-        <a href="{{ terms_url }}">Terms of Service</a>
-        <a href="{{ refund_url }}">Cancellation &amp; Refund</a>
+        <h4>Company</h4>
+        <a href="{{ landing_url }}#about">About Elegentra</a>
+        <a href="{{ contact_url }}">Contact</a>
+        <a href="mailto:hello.elegentra@gmail.com">hello.elegentra@gmail.com</a>
       </div>
       <div>
-        <h4>Get in touch</h4>
-        <a href="mailto:hello.elegentra@gmail.com">hello.elegentra@gmail.com</a>
-        <a href="{{ contact_url }}">Help &amp; Support</a>
+        <h4>Legal</h4>
+        <a href="{{ privacy_url }}">Privacy policy</a>
+        <a href="{{ terms_url }}">Terms &amp; conditions</a>
+        <a href="{{ refund_url }}">Cancellation &amp; refund</a>
       </div>
     </div>
     <div class="fbottom">
-      By continuing past this page, you agree to our Terms of Service and Privacy Policy. © 2026 Elegentra. All rights reserved.
+      <span>© 2026 Elegentra. All rights reserved.</span>
+      <span>Made in India for beauty &amp; wellness discovery.</span>
     </div>
   </div>
 </footer>
-<script>
-  (function () {
-    var items = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) { items.forEach(function (el) { el.classList.add("on"); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    items.forEach(function (el) { io.observe(el); });
-  })();
-</script>
+<script src="{% static 'landing/landing.js' %}"></script>

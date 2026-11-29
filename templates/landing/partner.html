@@ -3,133 +3,166 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Partner with Elegentra | Grow Your Salon</title>
-  <meta name="description" content="List your salon on Elegentra. Get a premium profile, reach new customers nearby and get monthly insights. First {{ founder_limit }} salons pay ₹{{ founder_price }}/month for life.">
+  <title>Bring Your Salon Live | Elegentra Founder Partner</title>
+  <meta name="description" content="List your salon on Elegentra. A premium profile, customers nearby and monthly insights. The first {{ founder_limit }} salons pay ₹{{ founder_price }}/month for life.">
   <meta name="robots" content="noindex">{# preview page #}
-  <meta name="theme-color" content="#1C1611">
+  <meta name="theme-color" content="#f6f6f4">
   <link rel="icon" href="/favicon.ico" sizes="any">
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="{% static 'landing/landing.css' %}">
 </head>
 <body>
-<script>document.documentElement.classList.add("js")</script>
 
-  <header class="topbar">
+  <header class="top">
     <div class="wrap">
       <a href="{{ landing_url }}" class="logo serif" aria-label="Elegentra home">Elegentra</a>
       <nav aria-label="Main">
-        <a href="{{ browse_url }}">Browse salons</a>
-        <a href="{{ register_url }}" class="pill">Log in</a>
+        <a href="{{ pricing_url }}" class="hide-sm">Pricing</a>
+        <a href="{{ register_url }}" class="hide-sm">Log in</a>
+        <a href="{{ register_url }}" class="ghost">Create partner account</a>
       </nav>
     </div>
   </header>
 
-  <!-- 1. Hero -->
-  <section class="hero p-hero">
-    <img class="bg" src="{% static 'landing/hero.webp' %}" alt="" fetchpriority="high">
-    <div class="inner">
-      <h1>Partner with Elegentra<br>and grow your salon</h1>
-      <p>Get a premium profile that customers nearby can find, trust and contact directly on WhatsApp.</p>
+  <!-- Hero (our partner-page style) -->
+  <section class="hero">
+    <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
+    {% with c=categories %}
+      {% if c|length >= 6 %}
+        <span class="float f1 mid" data-depth="0.6"><img src="{{ c.0.icon }}" alt=""></span>
+        <span class="float f3 mid" data-depth="0.7"><img src="{{ c.2.icon }}" alt=""></span>
+        <span class="float f2 far" data-depth="0.3"><img src="{{ c.5.icon }}" alt=""></span>
+        <span class="float f5 far hide-xs" data-depth="0.22"><img src="{{ c.1.icon }}" alt=""></span>
+      {% endif %}
+    {% endwith %}
+    <div class="founder-chip" data-depth="0.25">
+      <span class="dot">{{ founder_joined }}/{{ founder_limit }}</span>
+      <div><strong>Founder spots filling</strong><small>{{ founder_left }} left at ₹{{ founder_price }}/month for life</small></div>
+    </div>
+    <div class="content">
+      <span class="tag"><i></i>Salon partner registration</span>
+      <h1>Bring your salon <span class="serif">live.</span></h1>
+      <p class="sub">Build a trusted salon presence on Elegentra, reach nearby customers, and let interested clients contact you directly with confidence.</p>
       <div class="actions">
-        <a class="btn btn-gold" href="{{ register_url }}">Register your salon</a>
+        <a class="btn btn-black" href="{{ register_url }}">Create your salon profile
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="pills">
+        <span class="pill">Get more customers</span>
+        <span class="pill">Get direct WhatsApp enquiries</span>
+        <span class="pill">Build trust and grow online</span>
+      </div>
+    </div>
+    <a class="cue" href="#ready" aria-label="Scroll down"><span></span>Scroll</a>
+  </section>
+
+  <!-- Keep these ready + founder offer -->
+  <section class="section" id="ready" style="padding-top:20px">
+    <div class="wrap reveal">
+      <div class="panel ready">
+        <div class="inner">
+          <h2>Please keep these ready</h2>
+          <p class="muted">Have these with you before you begin, so your profile can go live faster and look complete from day one. Most salons finish in about ten minutes.</p>
+          <ul class="checks">
+            {% for item in checklist %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        </div>
+        <div class="mini">
+          <div>
+            <div class="k">Founder offer</div>
+            <div class="big">₹{{ founder_price }}<small> /month, for life</small></div>
+            <div class="note">For the first {{ founder_limit }} approved salons, with {{ founder_trial_days }} days free to start.</div>
+          </div>
+          <div>
+            <div class="track"><b style="width:{{ founder_percent }}%"></b></div>
+            <div class="note"><strong style="color:#fff">{{ founder_joined }} / {{ founder_limit }}</strong> joined · {{ founder_left }} spot{{ founder_left|pluralize }} left</div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. Get started card -->
-  <div class="wrap">
-    <div class="startcard reveal">
-      <div>
-        <h2>Get started: it takes about 10 minutes</h2>
-        <p class="sub">Keep these ready for a smooth sign-up</p>
-        <ul class="checks">
-          {% for item in checklist %}<li>{{ item }}</li>{% endfor %}
-        </ul>
-      </div>
-      <div class="founderbox">
-        <div class="k">Founder Partner offer</div>
-        <div class="price">₹{{ founder_price }}<small>/month for life</small></div>
-        <div class="note">For the first {{ founder_limit }} approved salons · {{ founder_trial_days }} days free first</div>
-        <div class="progress"><b style="width:{{ founder_percent }}%"></b></div>
-        <div class="note"><strong style="color:#fff">{{ founder_joined }} / {{ founder_limit }}</strong> joined · {{ founder_left }} spot{{ founder_left|pluralize }} left</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. Why partner -->
-  <section class="section">
+  <!-- What your salon gets -->
+  <section class="section center">
     <div class="wrap reveal">
-      <div class="rule"><h2>Why should you partner with Elegentra?</h2></div>
-      <div class="why">
-        <div>
-          <span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M15 20v-.5a4.5 4.5 0 0 1 6-4.2"/></svg></span>
-          <h3>Reach new customers</h3>
-          <p>People searching for salons nearby find your profile and contact you directly.</p>
+      <span class="tag"><i></i>Why Elegentra</span>
+      <h2 class="h2">What your salon <span class="serif">gets.</span></h2>
+      <div class="gets">
+        <div class="item">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.7 7-11a7 7 0 0 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          <h3>Found by people nearby</h3>
+          <p>Customers searching in your area discover your salon and reach you directly, without a middleman.</p>
         </div>
-        <div>
+        <div class="item">
           <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 16 3.5-4 2.5 3 2-2.5L19 16"/><circle cx="9" cy="9" r="1.4"/></svg></span>
-          <h3>A premium salon profile</h3>
-          <p>Photos, services, prices, reviews, map and WhatsApp &amp; call buttons, all in one beautiful page.</p>
+          <h3>A profile that works for you</h3>
+          <p>Your photos, services, prices, reviews, map, and WhatsApp and call buttons on one polished page.</p>
         </div>
-        <div>
+        <div class="item">
           <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M8 17V9"/><path d="M12 17V7"/><path d="M16 17v-5"/><path d="M20 17V4"/></svg></span>
-          <h3>Insights every month</h3>
-          <p>See visits, location checks, enquiries and saves, plus a monthly report on WhatsApp.</p>
+          <h3>Know what's working</h3>
+          <p>See visits, location checks, enquiries and saves in your dashboard, plus a short report on WhatsApp each month.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. How it works -->
-  <section class="section band" style="padding:70px 0">
+  <!-- Steps -->
+  <section class="section center" style="padding-top:10px">
     <div class="wrap reveal">
-      <div class="rule"><h2>How it works</h2></div>
+      <span class="tag"><i></i>How it works</span>
+      <h2 class="h2">Live in four <span class="serif">simple steps.</span></h2>
       <div class="steps">
-        <div class="step"><span class="n">1</span><h3>Sign in with Google</h3><p>One tap, no passwords to remember.</p></div>
-        <div class="step"><span class="n">2</span><h3>Verify your WhatsApp</h3><p>Confirm your number with an SMS code.</p></div>
-        <div class="step"><span class="n">3</span><h3>Add your salon</h3><p>Details, photos, services and prices.</p></div>
-        <div class="step"><span class="n">4</span><h3>Get approved &amp; go live</h3><p>Our team reviews it and your salon goes public.</p></div>
+        <div class="step"><span class="n">1</span><h3>Sign in with Google</h3><p>One tap. No new password to remember.</p></div>
+        <div class="step"><span class="n">2</span><h3>Confirm your WhatsApp</h3><p>We send a quick SMS code to your number.</p></div>
+        <div class="step"><span class="n">3</span><h3>Add your salon</h3><p>Details, photos, services and prices, saved as you go.</p></div>
+        <div class="step"><span class="n">4</span><h3>Go live after review</h3><p>Our team checks your profile and makes it public.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- 5. Founder program (dark band) -->
+  <!-- Founder Partner (kept design, our wording) -->
   <section class="section darkband center">
-    <span class="coin c1"></span><span class="coin c2"></span><span class="coin c3"></span>
-    <div class="wrap reveal" style="position:relative">
+    <span class="coin c1" data-depth="0.5"></span><span class="coin c2" data-depth="0.8"></span><span class="coin c3" data-depth="0.35"></span>
+    <div class="wrap reveal">
       <div class="goldword serif">Founder Partner</div>
-      <p class="lead" style="color:#cbbba4">Join early and keep the founder price for as long as your subscription stays active.</p>
+      <p class="lead">The first {{ founder_limit }} salons help shape Elegentra from day one, and keep their founder price for as long as they stay with us.</p>
       <div class="prices">
         <div class="pcard hot">
           <div class="k">First {{ founder_limit }} salons</div>
-          <div class="amt">₹{{ founder_price }}<small>/month for life</small></div>
+          <div class="amt">₹{{ founder_price }}<small> /month, for life</small></div>
           <ul>
             <li>{{ founder_trial_days }} days free after approval</li>
-            <li>Founder Partner badge</li>
-            <li>Priority support during onboarding</li>
+            <li>Founder Partner badge on your profile</li>
+            <li>Priority help while you set up</li>
           </ul>
         </div>
         <div class="pcard">
           <div class="k">After that</div>
-          <div class="amt">₹{{ standard_price }}<small>/month</small></div>
+          <div class="amt">₹{{ standard_price }}<small> /month</small></div>
           <ul>
             <li>{{ standard_trial_days }} days free after approval</li>
-            <li>Full profile and insights</li>
-            <li>Cancel autopay anytime</li>
+            <li>Full profile and monthly insights</li>
+            <li>Cancel autopay whenever you like</li>
           </ul>
         </div>
       </div>
-      <div style="margin-top:34px"><a class="btn btn-gold" href="{{ register_url }}">Register your salon</a></div>
-      <p class="lead" style="color:#9d8e78;font-size:14px;margin-top:14px">{{ founder_joined }} of {{ founder_limit }} founder spots taken</p>
+      <div style="margin-top:36px"><a class="btn btn-gold" href="{{ register_url }}">Claim a founder spot</a></div>
+      <div class="meter">
+        <div class="track"><b style="width:{{ founder_percent }}%"></b></div>
+        <p>{{ founder_joined }} of {{ founder_limit }} founder spots taken</p>
+      </div>
     </div>
   </section>
 
-  <!-- 6. FAQ -->
+  <!-- FAQ -->
   <section class="section center">
     <div class="wrap reveal">
-      <h2 class="title">Frequently asked questions</h2>
-      <div class="faq" style="text-align:left">
+      <span class="tag"><i></i>Salon owners ask</span>
+      <h2 class="h2">Before you <span class="serif">begin.</span></h2>
+      <div class="faq">
         {% for q, a in faqs %}
-          <details{% if forloop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>
+          <details{% if forloop.first %} open{% endif %}><summary>{{ q }}<b>+</b></summary><p>{{ a }}</p></details>
         {% endfor %}
       </div>
     </div>

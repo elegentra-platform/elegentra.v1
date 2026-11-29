@@ -15,6 +15,17 @@ from plans.billing import (
     STANDARD_TRIAL_DAYS,
 )
 from plans.models import SaloonSubscription
+from services.models import MainCategory
+
+
+def _categories():
+    """The app's real categories with their gold icons; each opens that category's results."""
+    search_url = reverse("public_search")
+    return [
+        {"name": c.name, "icon": c.icon_image.url, "url": f"{search_url}?category={c.slug}"}
+        for c in MainCategory.objects.filter(is_active=True).exclude(icon_image="").order_by("display_order", "name")
+        if c.icon_image
+    ]
 
 
 def _founder_context():
@@ -66,12 +77,12 @@ CUSTOMER_FAQS = [
     ("Do I need an account?",
      "No account is needed to browse. Log in with Google when you want to save salons or write a review."),
     ("I own a salon. How can I join?",
-     "Open the Partner with us page from the footer. Registration takes about 10 minutes."),
+     "Open the Founder Partner page from the footer. Most salons finish signing up in about ten minutes."),
 ]
 
 
 def landing_home(request):
-    context = {**_common_context(), **_founder_context(), "faqs": CUSTOMER_FAQS}
+    context = {**_common_context(), **_founder_context(), "faqs": CUSTOMER_FAQS, "categories": _categories()}
     return render(request, "landing/home.html", context)
 
 
@@ -79,12 +90,13 @@ def landing_partner(request):
     context = _common_context()
     founder = _founder_context()
     context.update(founder)
+    context["categories"] = _categories()
     context["checklist"] = [
-        "ID proof (Aadhaar or PAN)",
+        "Valid ID proof (Aadhaar or PAN)",
         "Salon front and inside photos",
-        "A banner image for your profile",
-        "Your top services with prices",
-        "Your active WhatsApp number",
+        "Banner image for your salon profile",
+        "Your top services with clear pricing",
+        "Your active WhatsApp business number",
         "A Google account to sign in",
     ]
     context["faqs"] = [
