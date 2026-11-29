@@ -1,17 +1,16 @@
 """
 Monthly WhatsApp performance summary for salon partners.
 
-On report day (the 29th; the last day in shorter months) each eligible salon
-gets one of three Utility templates (see whatsapp_report_templates.py):
+On the 1st of every month each eligible salon gets a report for the whole
+previous month (like Google Business Profile / Instagram monthly summaries),
+using one of three Utility templates (see whatsapp_report_templates.py):
 
   * first month  - the salon's first report, no comparison
   * up           - visits went up, stayed the same, or dropped by 15% or less
   * down         - visits dropped by more than 15% and last month had 20+ visits
 
-Both months are compared over the same days (1st up to the day before the
-report), so a 31-day month isn't compared with a 30-day one.
+The comparison is full month vs the full month before it.
 """
-import calendar
 import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -36,7 +35,6 @@ from .whatsapp_report_templates import LANGUAGE, TEMPLATE_DOWN, TEMPLATE_FIRST_M
 
 logger = logging.getLogger(__name__)
 
-REPORT_DAY = 29
 QUIETER_DROP = 0.15          # more than a 15% drop in visits → quieter-month template
 QUIETER_MIN_PREVIOUS = 20    # ...but only if last month had at least this many visits
 MIN_DAYS_LISTED = 7          # salons approved more recently than this wait for next month
@@ -44,17 +42,13 @@ MIN_DAYS_LISTED = 7          # salons approved more recently than this wait for 
 
 # ---------------------------------------------------------------- dates
 
-def report_day_for(year: int, month: int) -> int:
-    return min(REPORT_DAY, calendar.monthrange(year, month)[1])
-
-
 def is_report_day(today: date) -> bool:
-    return today.day == report_day_for(today.year, today.month)
+    return today.day == 1
 
 
 @dataclass
 class ReportPeriod:
-    label: str            # "December"
+    label: str            # "December" (the month being reported)
     key: str              # "2026-12"
     start: datetime
     end: datetime         # exclusive
@@ -63,27 +57,29 @@ class ReportPeriod:
     previous_end: datetime
 
 
-def report_period(report_date: date) -> ReportPeriod:
-    """Days 1..(report day - 1) of this month, and the same days of last month."""
-    tz = timezone.get_current_timezone()
-    days = max(report_date.day - 1, 1)
+def _first_of_previous_month(day: date) -> date:
+    return (day.replace(day=1) - timedelta(days=1)).replace(day=1)
 
-    start_day = report_date.replace(day=1)
-    prev_month_last = start_day - timedelta(days=1)
-    prev_start_day = prev_month_last.replace(day=1)
-    prev_days = min(days, calendar.monthrange(prev_start_day.year, prev_start_day.month)[1])
+
+def report_period(report_date: date) -> ReportPeriod:
+    """The whole month before `report_date`, and the whole month before that."""
+    tz = timezone.get_current_timezone()
 
     def at_midnight(day):
         return timezone.make_aware(datetime.combine(day, time.min), tz)
 
+    this_month = report_date.replace(day=1)
+    month = _first_of_previous_month(this_month)
+    previous = _first_of_previous_month(month)
+
     return ReportPeriod(
-        label=start_day.strftime("%B"),
-        key=start_day.strftime("%Y-%m"),
-        start=at_midnight(start_day),
-        end=at_midnight(start_day + timedelta(days=days)),
-        previous_label=prev_start_day.strftime("%B"),
-        previous_start=at_midnight(prev_start_day),
-        previous_end=at_midnight(prev_start_day + timedelta(days=prev_days)),
+        label=month.strftime("%B"),
+        key=month.strftime("%Y-%m"),
+        start=at_midnight(month),
+        end=at_midnight(this_month),
+        previous_label=previous.strftime("%B"),
+        previous_start=at_midnight(previous),
+        previous_end=at_midnight(month),
     )
 
 

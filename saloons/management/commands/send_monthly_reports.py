@@ -1,13 +1,13 @@
 """
 Send the monthly WhatsApp report to salon partners.
 
-Meant to run once a day (Railway cron). It does nothing except on report day
-(the 29th, or the last day of shorter months), and never sends a salon the
-same month's report twice.
+Meant to run once a day (Railway cron). It does nothing except on the 1st of
+the month, when it reports on the whole previous month, and never sends a
+salon the same month's report twice.
 
     python manage.py send_monthly_reports                 # normal daily run
     python manage.py send_monthly_reports --dry-run       # show what would be sent
-    python manage.py send_monthly_reports --date 2026-12-29 --dry-run
+    python manage.py send_monthly_reports --date 2027-01-01 --dry-run
     python manage.py send_monthly_reports --only-saloon 12 --to 919876543210   # preview to a phone
 """
 from datetime import date

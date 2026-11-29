@@ -611,7 +611,7 @@ class MonthlyReportTests(TestCase):
     def setUp(self):
         from plans.billing import get_or_create_saloon_subscription
 
-        self.report_date = date(2026, 12, 29)
+        self.report_date = date(2027, 1, 1)
         self.owner = User.objects.create_user(
             username="glowsalon", email="g@example.com", password="pass12345", first_name="Rahul"
         )
@@ -635,8 +635,8 @@ class MonthlyReportTests(TestCase):
             obj = model.objects.create(saloon=self.saloon, **fields)
             model.objects.filter(pk=obj.pk).update(created_at=when)
 
-    def _at(self, month, day):
-        return timezone.make_aware(datetime(2026, month, day, 12, 0))
+    def _at(self, month, day, year=2026):
+        return timezone.make_aware(datetime(year, month, day, 12, 0))
 
     def test_wording(self):
         from . import monthly_report as r
@@ -670,34 +670,39 @@ class MonthlyReportTests(TestCase):
             "Bridal makeup · 21 people interested",
         )
 
-    def test_period_compares_same_days(self):
+    def test_period_is_the_whole_previous_month(self):
         from . import monthly_report as r
 
-        period = r.report_period(self.report_date)
+        period = r.report_period(self.report_date)  # sent 1 Jan 2027
         self.assertEqual(period.key, "2026-12")
         self.assertEqual(period.label, "December")
         self.assertEqual(period.previous_label, "November")
-        self.assertEqual(timezone.localtime(period.end).day, 29)  # 1st-28th, end is exclusive
-        self.assertEqual(timezone.localtime(period.previous_end).day, 29)
-        march = r.report_period(date(2027, 3, 29))
-        self.assertEqual(timezone.localtime(march.previous_end).month, 3)  # all of Feb
-        self.assertTrue(r.is_report_day(date(2027, 2, 28)))
-        self.assertFalse(r.is_report_day(date(2026, 12, 28)))
+        self.assertEqual(timezone.localtime(period.start).date(), date(2026, 12, 1))
+        self.assertEqual(timezone.localtime(period.end).date(), date(2027, 1, 1))  # exclusive
+        self.assertEqual(timezone.localtime(period.previous_start).date(), date(2026, 11, 1))
+        self.assertEqual(timezone.localtime(period.previous_end).date(), date(2026, 12, 1))
+        march = r.report_period(date(2027, 3, 1))  # February report
+        self.assertEqual((march.label, march.previous_label), ("February", "January"))
+        self.assertEqual(timezone.localtime(march.end).date(), date(2027, 3, 1))
+        self.assertTrue(r.is_report_day(date(2027, 2, 1)))
+        self.assertFalse(r.is_report_day(date(2026, 12, 29)))
 
     def test_counts_only_this_period(self):
         from . import monthly_report as r
         from .models import SaloonContactClick
 
         self._events(SaloonProfileView, 5, self._at(12, 10))
-        self._events(SaloonProfileView, 2, self._at(12, 29))  # report day itself: not counted
+        self._events(SaloonProfileView, 2, self._at(12, 31))  # last day of the month: counted
+        self._events(SaloonProfileView, 1, self._at(1, 1, year=2027))  # report day: next month
         self._events(SaloonProfileView, 3, self._at(11, 15))  # previous month
-        self._events(SaloonProfileView, 4, self._at(11, 30))  # outside Nov 1-28
+        self._events(SaloonProfileView, 4, self._at(11, 30))  # previous month, last day
+        self._events(SaloonProfileView, 6, self._at(10, 20))  # too old
         self._events(SaloonMapClick, 2, self._at(12, 3))
         self._events(SaloonContactClick, 1, self._at(12, 4), kind=SaloonContactClick.WHATSAPP)
         self._events(SaloonContactClick, 2, self._at(12, 4), kind=SaloonContactClick.CALL)
 
         stats = r.collect_stats(self.saloon, r.report_period(self.report_date))
-        self.assertEqual((stats.visits, stats.previous_visits), (5, 3))
+        self.assertEqual((stats.visits, stats.previous_visits), (7, 7))
         self.assertEqual((stats.location_checks, stats.whatsapp, stats.calls), (2, 1, 2))
 
     def test_template_choice(self):
@@ -723,8 +728,8 @@ class MonthlyReportTests(TestCase):
     def test_send_records_and_is_sent_once(self, send):
         from .models import SaloonMonthlyReport
 
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO())
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO())
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO())
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO())
 
         self.assertEqual(send.call_count, 1)
         phone, template, language, components = send.call_args.args
@@ -740,34 +745,34 @@ class MonthlyReportTests(TestCase):
 
     @patch("saloons.monthly_report.send_whatsapp_template", return_value="wamid.TEST")
     def test_not_sent_on_other_days_or_when_turned_off(self, send):
-        call_command("send_monthly_reports", date="2026-12-20", stdout=StringIO())
+        call_command("send_monthly_reports", date="2027-01-02", stdout=StringIO())
         self.assertEqual(send.call_count, 0)
 
         self.saloon.profile.monthly_report_enabled = False
         self.saloon.profile.save()
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO())
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO())
         self.assertEqual(send.call_count, 0)
 
     @patch("saloons.monthly_report.send_whatsapp_template", return_value="wamid.TEST")
     def test_skips_test_unverified_and_new_salons(self, send):
         Saloon.objects.filter(pk=self.saloon.pk).update(is_test_saloon=True)
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO())
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO())
         Saloon.objects.filter(pk=self.saloon.pk).update(is_test_saloon=False, is_whatsapp_verified=False)
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO())
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO())
         Saloon.objects.filter(pk=self.saloon.pk).update(is_whatsapp_verified=True)
-        SaloonSubscription.objects.filter(saloon=self.saloon).update(trial_assigned_at=self._at(12, 26))
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO())
+        SaloonSubscription.objects.filter(saloon=self.saloon).update(trial_assigned_at=self._at(12, 28))
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO())
         self.assertEqual(send.call_count, 0)
 
     @patch("saloons.monthly_report.send_whatsapp_template", side_effect=RuntimeError("boom"))
     def test_failure_is_recorded_and_retried(self, send):
         from .models import SaloonMonthlyReport
 
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO(), stderr=StringIO())
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO(), stderr=StringIO())
         self.assertEqual(SaloonMonthlyReport.objects.get(saloon=self.saloon).status, "failed")
         send.side_effect = None
         send.return_value = "wamid.OK"
-        call_command("send_monthly_reports", date="2026-12-29", stdout=StringIO())
+        call_command("send_monthly_reports", date="2027-01-01", stdout=StringIO())
         self.assertEqual(SaloonMonthlyReport.objects.get(saloon=self.saloon).status, "sent")
 
     @patch("saloons.monthly_report.send_whatsapp_template", return_value="wamid.PREVIEW")
@@ -775,7 +780,7 @@ class MonthlyReportTests(TestCase):
         from .models import SaloonMonthlyReport
 
         call_command(
-            "send_monthly_reports", date="2026-12-20", only_saloon=self.saloon.pk, to="9876543210",
+            "send_monthly_reports", date="2027-01-02", only_saloon=self.saloon.pk, to="9876543210",
             stdout=StringIO(),
         )
         self.assertEqual(send.call_args.args[0], "+919876543210")
