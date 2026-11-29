@@ -55,7 +55,7 @@
       {% endif %}
     {% endwith %}
     <div class="content">
-      {% if categories %}<span class="card-medal"><img src="{{ categories.0.icon }}" alt=""></span>{% endif %}
+      {% if categories|length >= 6 %}<span class="bgmedal ga" data-depth="0.5"><img src="{{ categories.0.icon }}" alt=""></span><span class="bgmedal gb" data-depth="0.8"><img src="{{ categories.4.icon }}" alt=""></span><span class="bgmedal gc" data-depth="0.35"><img src="{{ categories.5.icon }}" alt=""></span>{% endif %}
       <span class="tag"><i></i>Beauty &amp; wellness discovery</span>
       <h1>Find a salon<br>you'll <span class="serif">love.</span></h1>
       <p class="sub">Real photos, honest reviews and clear prices from verified salons near you. When one feels right, talk to them directly on WhatsApp.</p>
@@ -133,12 +133,12 @@
     <div class="wrap reveal">
       <div class="panel closing">
         {% if categories|length >= 8 %}
-          <span class="float f2 far" data-depth="0.35" style="left:5%;bottom:18%"><img src="{{ categories.6.icon }}" alt=""></span>
-          <span class="float f4 far" data-depth="0.45" style="right:6%;bottom:auto;top:16%"><img src="{{ categories.7.icon }}" alt=""></span>
+          <span class="float cf1 far" data-depth="0.35"><img src="{{ categories.6.icon }}" alt=""></span>
+          <span class="float cf2 far" data-depth="0.45"><img src="{{ categories.7.icon }}" alt=""></span>
         {% endif %}
         <div style="position:relative;z-index:3">
           <span class="tag"><i></i>Ready when you are</span>
-          <h2 class="h2">Your next favourite salon<br>is closer than you <span class="serif">think.</span></h2>
+          <h2 class="h2">Your next favourite salon <br>is closer than you <span class="serif">think.</span></h2>
           <div class="actions" style="display:flex;justify-content:center;margin-top:30px">
             <a class="btn btn-black" href="{{ browse_url }}">Browse salons near you</a>
           </div>

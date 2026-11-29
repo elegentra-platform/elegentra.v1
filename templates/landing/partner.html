@@ -40,7 +40,7 @@
       <div><strong>Founder spots filling</strong><small>{{ founder_left }} left at ₹{{ founder_price }}/month for life</small></div>
     </div>
     <div class="content">
-      {% if categories %}<span class="card-medal"><img src="{{ categories.2.icon }}" alt=""></span>{% endif %}
+      {% if categories|length >= 6 %}<span class="bgmedal ga" data-depth="0.5"><img src="{{ categories.2.icon }}" alt=""></span><span class="bgmedal gb" data-depth="0.8"><img src="{{ categories.5.icon }}" alt=""></span><span class="bgmedal gc" data-depth="0.35"><img src="{{ categories.0.icon }}" alt=""></span>{% endif %}
       <span class="tag"><i></i>Salon partner registration</span>
       <h1>Bring your salon <span class="serif">live.</span></h1>
       <p class="sub">Build a trusted salon presence on Elegentra, reach nearby customers, and let interested clients contact you directly with confidence.</p>
