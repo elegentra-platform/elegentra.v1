@@ -10,6 +10,7 @@ _old_site = {
     "index.html": "landing_home",
     "features.html": "landing_home",
     "brand/": "landing_home",
+    "brand/index.html": "landing_home",
     "partners.html": "landing_partner",
     "pricing.html": "partner_pricing",
     "contact.html": "public_contact_support",

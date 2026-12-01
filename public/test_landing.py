@@ -22,6 +22,7 @@ class LandingRoutesTests(TestCase):
             "/privacy.html": "/privacy-policy/",
             "/terms.html": "/terms-and-conditions/",
             "/index.html": "/",
+            "/brand/index.html": "/",
             "/welcome/": "/",
         }
         for old, new in expected.items():

@@ -187,7 +187,8 @@
           </div>
         </div>
 
-        <div class="category-scroll-row mt-10 hidden w-full items-center gap-6 overflow-x-auto pb-2 md:flex md:justify-start [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-category-scroll>
+        <div class="category-scroll-row mt-10 hidden w-full overflow-x-auto pb-2 md:block [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-category-scroll>
+          <div class="flex min-w-full w-max items-center justify-center gap-6 px-4">
           {% for category in categories %}
             <a href="{% url 'public_search' %}?category={{ category.slug }}{% if user_lat and user_lng %}&lat={{ user_lat }}&lng={{ user_lng }}{% endif %}" class="shrink-0 w-[108px] flex flex-col items-center gap-2">
               <div class="w-16 h-16 rounded-full bg-white/55 border border-white/60 shadow-sm flex items-center justify-center text-[#6B6256] overflow-hidden">
@@ -203,6 +204,7 @@
               <div class="text-xs text-gray-800 text-center leading-tight">{{ category.name }}</div>
             </a>
           {% endfor %}
+          </div>
         </div>
       </div>
     {% endif %}
