@@ -1,0 +1,35 @@
+from django.test import TestCase
+
+
+class LandingRoutesTests(TestCase):
+    """elegentra.com/ is the brand page; the browsing app lives at /explore/."""
+
+    def test_home_is_the_brand_page_and_links_to_explore(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'href="/explore/"')
+        self.assertNotContains(response, "noindex")
+
+    def test_browsing_app_and_partner_page(self):
+        self.assertEqual(self.client.get("/explore/").status_code, 200)
+        self.assertEqual(self.client.get("/partner-with-us/").status_code, 200)
+
+    def test_old_landing_site_addresses_redirect(self):
+        expected = {
+            "/pricing.html": "/saloons/partner/pricing/",
+            "/partners.html": "/partner-with-us/",
+            "/contact.html": "/contact-support/",
+            "/privacy.html": "/privacy-policy/",
+            "/terms.html": "/terms-and-conditions/",
+            "/index.html": "/",
+            "/welcome/": "/",
+        }
+        for old, new in expected.items():
+            response = self.client.get(old)
+            self.assertEqual(response.status_code, 301, old)
+            self.assertEqual(response["Location"], new, old)
+
+    def test_sitemap_lists_the_new_pages(self):
+        body = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn("/partner-with-us/", body)
+        self.assertIn("/explore/", body)

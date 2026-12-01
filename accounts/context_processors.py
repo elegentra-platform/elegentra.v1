@@ -1,4 +1,4 @@
-from django.conf import settings
+﻿from django.conf import settings
 from django.contrib.sites.shortcuts import get_current_site
 
 from allauth.socialaccount.models import SocialApp
@@ -22,7 +22,7 @@ def google_oauth_enabled(request):
         "google_oauth_enabled": enabled,
         "google_client_id": google_client_id,
         "public_root_url": root_url,
-        "public_home_url": f"{root_url}/",
+        "public_home_url": f"{root_url}/explore/",
         "public_search_url": f"{root_url}/search/",
         "public_favorites_url": f"{root_url}/favorites/",
         "public_account_url": f"{root_url}/account/",

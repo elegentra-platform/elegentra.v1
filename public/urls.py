@@ -2,7 +2,7 @@
 from . import views
 
 urlpatterns = [
-    path('', views.home, name='public_home'),
+    path('explore/', views.home, name='public_home'),
     path('search/', views.search, name='public_search'),
     path('places/<slug:district_slug>/category/<slug:category_slug>/', views.district_place_listing, name='public_place_district_category'),
     path('places/<slug:district_slug>/', views.district_place_listing, name='public_place_district'),

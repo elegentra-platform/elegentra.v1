@@ -1605,6 +1605,8 @@ def robots_txt(request):
 
 def sitemap_xml(request):
     entries = [
+        (build_absolute_url(request, reverse("landing_home")), None),
+        (build_absolute_url(request, reverse("landing_partner")), None),
         (
             build_absolute_url(request, reverse("public_home")),
             None,
@@ -1672,7 +1674,7 @@ def site_webmanifest(request):
     manifest = {
         "name": "Elegentra",
         "short_name": "Elegentra",
-        "start_url": "/",
+        "start_url": "/explore/",
         "display": "standalone",
         "background_color": "#f7f0ea",
         "theme_color": "#f7f0ea",

@@ -81,8 +81,15 @@ CUSTOMER_FAQS = [
 ]
 
 
+def _canonical(request, url_name):
+    from saloons.utils import build_public_root_url
+
+    return f"{build_public_root_url(request)}{reverse(url_name)}"
+
+
 def landing_home(request):
-    context = {**_common_context(), **_founder_context(), "faqs": CUSTOMER_FAQS, "categories": _categories()}
+    context = {**_common_context(), **_founder_context(), "faqs": CUSTOMER_FAQS, "categories": _categories(),
+               "canonical_url": _canonical(request, "landing_home")}
     return render(request, "landing/home.html", context)
 
 
@@ -91,6 +98,7 @@ def landing_partner(request):
     founder = _founder_context()
     context.update(founder)
     context["categories"] = _categories()
+    context["canonical_url"] = _canonical(request, "landing_partner")
     context["checklist"] = [
         "Valid ID proof (Aadhaar or PAN)",
         "Salon front and inside photos",
