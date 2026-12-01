@@ -7,8 +7,12 @@
   --shadow:0 18px 40px rgba(0,0,0,.05);--lift:0 26px 60px rgba(40,28,12,.10);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{margin:0;overflow-x:hidden;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;
+html{scroll-behavior:smooth;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+/* no browser blue: no tap flash on phones, no focus ring on mouse/tap clicks
+   (a gold ring still shows for keyboard users, for accessibility) */
+a,button,summary,label,[role="button"]{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid #B58C4E;outline-offset:3px;border-radius:12px}body{margin:0;overflow-x:hidden;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;
   background:radial-gradient(circle at 8% 0%,rgba(226,231,239,.75),transparent 32%),radial-gradient(circle at 100% 30%,rgba(245,236,224,.9),transparent 36%),linear-gradient(180deg,#f6f6f4 0%,#f3f1ee 100%)}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
