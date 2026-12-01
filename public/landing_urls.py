@@ -20,7 +20,8 @@ _old_site = {
 
 urlpatterns = [
     path("", landing_views.landing_home, name="landing_home"),
-    path("partner-with-us/", landing_views.landing_partner, name="landing_partner"),
+    path("partner/", landing_views.landing_partner, name="landing_partner"),
+    path("partner-with-us/", RedirectView.as_view(pattern_name="landing_partner", permanent=True)),
     path("welcome/", RedirectView.as_view(pattern_name="landing_home", permanent=True)),
 ] + [
     path(old, RedirectView.as_view(pattern_name=name, permanent=True)) for old, name in _old_site.items()

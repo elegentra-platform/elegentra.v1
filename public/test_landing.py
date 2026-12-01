@@ -12,12 +12,13 @@ class LandingRoutesTests(TestCase):
 
     def test_browsing_app_and_partner_page(self):
         self.assertEqual(self.client.get("/explore/").status_code, 200)
-        self.assertEqual(self.client.get("/partner-with-us/").status_code, 200)
+        self.assertEqual(self.client.get("/partner/").status_code, 200)
 
     def test_old_landing_site_addresses_redirect(self):
         expected = {
             "/pricing.html": "/saloons/partner/pricing/",
-            "/partners.html": "/partner-with-us/",
+            "/partners.html": "/partner/",
+            "/partner-with-us/": "/partner/",
             "/contact.html": "/contact-support/",
             "/privacy.html": "/privacy-policy/",
             "/terms.html": "/terms-and-conditions/",
@@ -58,5 +59,6 @@ class LandingRoutesTests(TestCase):
 
     def test_sitemap_lists_the_new_pages(self):
         body = self.client.get("/sitemap.xml").content.decode()
-        self.assertIn("/partner-with-us/", body)
+        self.assertIn("https://elegentra.com/partner/", body.replace("http://testserver", "https://elegentra.com"))
+        self.assertNotIn("/partner-with-us/", body)
         self.assertIn("/explore/", body)
