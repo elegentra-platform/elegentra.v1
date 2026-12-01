@@ -42,6 +42,19 @@ class LandingRoutesTests(TestCase):
         www = self.client.get("/", HTTP_HOST="www.elegentra.com")
         self.assertContains(www, 'href="/explore/"')
 
+    def test_missing_page_shows_the_branded_404(self):
+        from django.test import override_settings
+
+        plain_static = {
+            "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+            "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+        }
+        with override_settings(DEBUG=False, STORAGES=plain_static):
+            response = self.client.get("/no-such-page/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "salon map", status_code=404)
+        self.assertContains(response, "noindex", status_code=404)
+
     def test_sitemap_lists_the_new_pages(self):
         body = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("/partner-with-us/", body)

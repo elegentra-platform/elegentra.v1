@@ -1,0 +1,61 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Elegentra</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6f6f4">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="{% static 'landing/landing.css' %}">
+  <style>
+    .lost{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:120px 20px 60px}
+    .lost .glow{position:absolute;border-radius:999px;filter:blur(40px);pointer-events:none}
+    .lost .g1{width:420px;height:420px;left:-120px;top:8%;background:rgba(241,221,178,.55)}
+    .lost .g2{width:380px;height:380px;right:-110px;bottom:4%;background:rgba(232,207,154,.45)}
+    .lost .box{position:relative;z-index:2;max-width:620px}
+    .lost .code{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.06em;font-size:clamp(110px,22vw,190px);line-height:1;
+      color:transparent;background:linear-gradient(180deg,#D9B66C 0%,#9A7536 100%);-webkit-background-clip:text;background-clip:text}
+    .lost .chair{display:inline-grid;place-items:center;width:.78em;height:.78em;border-radius:999px;
+      background:radial-gradient(circle at 35% 30%,#FFF6E2,#EAD2A0 70%);box-shadow:0 18px 40px rgba(154,117,54,.22),inset 0 0 0 1px rgba(255,255,255,.7);
+      animation:sway 4s ease-in-out infinite}
+    .lost .chair svg{width:46%;height:46%;color:#9A7536}
+    @keyframes sway{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-6px)}}
+    .lost h1{margin:18px 0 0;font-size:clamp(32px,5vw,48px);line-height:1.1;font-weight:650;letter-spacing:-.04em;color:#2E2418}
+    .lost h1 .serif{color:transparent;background:linear-gradient(180deg,#CFA75C 0%,#9A7536 100%);-webkit-background-clip:text;background-clip:text}
+    .lost p{margin:18px auto 0;max-width:470px;color:#6E5C45;font-size:16.5px;line-height:1.75}
+    .lost .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+    .lost .hint{margin-top:26px;font-size:13.5px;color:#9A7B47}
+    @media (max-width:560px){
+      .lost{padding:100px 16px 48px}
+      .lost .actions{flex-direction:column;align-items:stretch}
+      .lost .actions .btn{width:100%;min-height:54px}
+    }
+    @media (prefers-reduced-motion:reduce){.lost .chair{animation:none}}
+  </style>
+</head>
+<body class="theme-browse">
+  <header class="top">
+    <div class="wrap">
+      <a href="{{ public_root_url|default:'' }}/" class="logo serif" aria-label="Elegentra home">Elegentra</a>
+    </div>
+  </header>
+
+  <main class="lost">
+    <span class="glow g1"></span><span class="glow g2"></span>
+    <div class="box">
+      <div class="code serif" aria-label="404">
+        4<span class="chair" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span>4
+      </div>
+      <h1>Oops, you've wandered<br>off the <span class="serif">salon map.</span></h1>
+      <p>The page you're looking for has moved, isn't live yet, or never existed. Let's get you back to somewhere beautiful.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="{{ public_home_url|default:'/explore/' }}">Browse salons
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-line" href="{{ public_root_url|default:'' }}/">Go to home</a>
+      </div>
+      <p class="hint">Looking for a salon? Its page appears once the salon is approved.</p>
+    </div>
+  </main>
+</body>
+</html>
