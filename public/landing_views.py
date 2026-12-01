@@ -88,7 +88,16 @@ def _canonical(request, url_name):
 
 
 def landing_home(request):
-    context = {**_common_context(), **_founder_context(), "faqs": CUSTOMER_FAQS, "categories": _categories(),
+    # A salon's own address (glowsalon.elegentra.com/) shows that salon, not the brand page.
+    from saloons.utils import extract_saloon_slug_from_host
+
+    host_slug = extract_saloon_slug_from_host(request)
+    if host_slug:
+        from saloons.views import public_saloon
+
+        return public_saloon(request, host_slug)
+
+    context ={**_common_context(), **_founder_context(), "faqs": CUSTOMER_FAQS, "categories": _categories(),
                "canonical_url": _canonical(request, "landing_home")}
     return render(request, "landing/home.html", context)
 

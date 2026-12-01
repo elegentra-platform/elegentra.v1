@@ -115,7 +115,7 @@
       <span class="tag"><i></i>Explore</span>
       <h2 class="h2">What are you<br><span class="serif">looking for?</span></h2>
       <p class="lead">From a quick trim to your wedding-day look, start with what you need.</p>
-      <div class="cats">
+      <div class="cats{% if categories|length|divisibleby:4 %} cats-4{% endif %}">
         {% for c in categories %}
           <a class="cat" href="{{ c.url }}">
             <span class="medal"><img src="{{ c.icon }}" alt="" loading="lazy"></span>

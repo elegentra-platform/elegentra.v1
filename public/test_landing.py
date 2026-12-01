@@ -29,6 +29,19 @@ class LandingRoutesTests(TestCase):
             self.assertEqual(response.status_code, 301, old)
             self.assertEqual(response["Location"], new, old)
 
+    def test_salon_subdomain_root_shows_the_salon_not_the_brand_page(self):
+        from unittest import mock
+
+        from django.http import HttpResponse
+
+        with mock.patch("saloons.views.public_saloon", return_value=HttpResponse("salon page")) as view:
+            response = self.client.get("/", HTTP_HOST="glowsalon.elegentra.com")
+        self.assertEqual(response.content, b"salon page")
+        self.assertEqual(view.call_args.args[1], "glowsalon")
+
+        www = self.client.get("/", HTTP_HOST="www.elegentra.com")
+        self.assertContains(www, 'href="/explore/"')
+
     def test_sitemap_lists_the_new_pages(self):
         body = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("/partner-with-us/", body)
