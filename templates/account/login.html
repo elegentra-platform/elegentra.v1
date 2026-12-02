@@ -1,50 +1,145 @@
 {% load static %}
 {% load socialaccount %}
+{% load auth_brand %}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Log in · Elegentra</title>
-    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#F7F0EA">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="stylesheet" href="{% static 'landing/landing.css' %}">
+    <style>
+      .au-auth{display:grid;grid-template-columns:1.08fr .92fr;min-height:100vh;min-height:100svh}
+      /* ---- left: the brand side ---- */
+      .au-art{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:44px 56px 52px;
+        background:radial-gradient(700px 520px at 0% 0%,rgba(241,221,178,.75),transparent 62%),
+                   radial-gradient(640px 560px at 100% 100%,rgba(232,207,154,.55),transparent 60%),
+                   linear-gradient(150deg,#F6ECDD 0%,#FBF6EF 55%,#F3E6D2 100%)}
+      .au-art:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.55;
+        background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 64px,rgba(255,255,255,.5) 64px 66px,rgba(255,255,255,0) 66px 150px)}
+      .au-art .logo{position:relative;z-index:2;font-size:34px}
+      .au-art .au-copy{position:relative;z-index:2;max-width:470px}
+      .au-art h2{margin:0;font-size:clamp(38px,4.2vw,56px);line-height:1.04;font-weight:650;letter-spacing:-.045em;color:#2E2418}
+      .au-art h2 .serif{font-weight:400;letter-spacing:0;color:transparent;background:linear-gradient(180deg,#CFA75C 0%,#9A7536 100%);-webkit-background-clip:text;background-clip:text}
+      .au-art .au-perks{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 0;padding:0;list-style:none;color:#6E5C45;font-weight:600;font-size:14.5px}
+      .au-art .au-perks li{display:flex;align-items:center;gap:8px}
+      .au-art .au-perks svg{width:17px;height:17px;color:#B58C4E}
+      .au-medal{position:absolute;z-index:1;border-radius:999px;overflow:hidden;background:#efe2c6;box-shadow:0 22px 50px rgba(120,86,30,.22),inset 0 0 0 1px rgba(255,255,255,.7);animation:bob 7s ease-in-out infinite}
+      .au-medal img{width:100%;height:100%;object-fit:cover;transform:scale(1.16)}
+      .au-m1{width:132px;height:132px;right:12%;top:13%}
+      .au-m2{width:86px;height:86px;left:46%;top:30%;animation-delay:-2s;opacity:.92}
+      .au-m3{width:110px;height:110px;right:6%;top:46%;animation-delay:-4s}
+      .au-m4{width:64px;height:64px;left:12%;top:26%;animation-delay:-1s;opacity:.7}
+      .au-m5{width:76px;height:76px;right:30%;top:62%;animation-delay:-3s;opacity:.8}
+      /* soft depth: blur the picture, keep the circle's edge round */
+      .au-m2 img{filter:blur(1px)} .au-m4 img{filter:blur(2.5px)} .au-m5 img{filter:blur(1.5px)}
+      @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+      /* ---- right: the sign-in au-panel ---- */
+      .au-panel{position:relative;display:flex;align-items:center;justify-content:center;padding:40px 24px;background:#FFFDF9}
+      .au-box{width:100%;max-width:400px}
+      .au-badge{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(154,117,54,.22),inset 0 0 0 1px rgba(255,255,255,.7)}
+      .au-badge img{width:100%;height:100%}
+      .au-hello{margin:22px 0 0;color:#8a7a63;font-size:15px}
+      .au-hello b{color:#4F3F2E}
+      .au-box h1{margin:6px 0 0;font-size:clamp(30px,3vw,38px);line-height:1.12;font-weight:650;letter-spacing:-.04em;color:#2E2418}
+      .au-box .au-lead{margin:12px 0 0;color:#6E5C45;font-size:15.5px;line-height:1.65}
+      .au-msg{margin:18px 0 0;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;border:1px solid #EFE6D9;background:#FFF8EC;color:#6E5C45}
+      .au-msg.au-error{background:#FFF1EE;border-color:#F3D3CB;color:#9B3B2A}
+      .au-gbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:58px;margin-top:28px;border-radius:999px;
+        background:#fff;border:1px solid #E4D7C4;color:#2E2418;font-weight:650;font-size:16px;
+        box-shadow:0 12px 28px rgba(74,56,30,.10),inset 0 1px 0 #fff;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+      .au-gbtn:hover{transform:translateY(-1px);border-color:#D8B86B;box-shadow:0 18px 38px rgba(181,140,78,.22)}
+      .au-gbtn svg{width:22px;height:22px}
+      .au-gbtn .au-arrow{position:absolute;right:20px;width:18px;height:18px;color:#B58C4E;transition:transform .2s ease}
+      .au-gbtn:hover .au-arrow{transform:translateX(3px)}
+      .au-note{margin:16px 0 0;color:#8a7a63;font-size:13.5px;line-height:1.6;text-align:center}
+      .au-legal{margin:26px 0 0;padding-top:20px;border-top:1px solid #EFE6D9;color:#8a7a63;font-size:13px;line-height:1.6}
+      .au-legal a{color:#9A7536;font-weight:600}
+      .au-partner{display:flex;align-items:center;gap:14px;margin-top:22px;padding:16px 18px;border-radius:20px;border:1px solid #EFE6D9;
+        background:linear-gradient(135deg,#FFF9EF,#F8EFE2);transition:border-color .2s ease}
+      .au-partner:hover{border-color:#D8B86B}
+      .au-partner .au-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#2A2119,#17120d);color:#D8B86B}
+      .au-partner .au-ic svg{width:19px;height:19px}
+      .au-partner strong{display:block;color:#2E2418;font-size:14.5px}
+      .au-partner small{color:#8a7a63;font-size:13px}
+      .au-partner .au-go{margin-left:auto;color:#B58C4E}
+      .au-back{position:absolute;top:26px;right:28px;color:#8a7a63;font-size:14px;font-weight:600}
+      .au-back:hover{color:#B58C4E}
+      @media (prefers-reduced-motion:reduce){.au-medal{animation:none}}
+      /* ---- phones: brand strip on top, sign-in sheet below ---- */
+      @media (max-width:860px){
+        .au-auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+        .au-art{min-height:300px;padding:22px 20px 70px;justify-content:flex-start;gap:34px}
+        .au-art .logo{font-size:28px}
+        .au-art h2{font-size:clamp(32px,9vw,42px)}
+        .au-art .au-perks{display:none}
+        .au-m1{width:84px;height:84px;right:-14px;top:18px}
+        .au-m2{display:none}
+        .au-m3{width:66px;height:66px;right:20%;top:auto;bottom:34px}
+        .au-m4{width:48px;height:48px;left:auto;right:42%;top:22px}
+        .au-m5{display:none}
+        .au-panel{align-items:flex-start;margin-top:-40px;padding:30px 20px 40px;border-radius:30px 30px 0 0;box-shadow:0 -18px 40px rgba(74,56,30,.08);z-index:3}
+        .au-badge{display:none}
+        .au-hello{margin-top:0}
+        .au-back{display:none}
+      }
+    </style>
   </head>
-  <body class="bg-gray-50">
-    <div class="min-h-screen flex items-center justify-center px-4">
-      <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
-        <h1 class="text-2xl font-bold text-center">Welcome to Elegentra</h1>
-        <p class="text-gray-500 text-center mt-1">Log in or create your account with Google.</p>
+  <body class="theme-browse">
+    {% category_icons 5 as icons %}
+    {% url 'landing_home' as home_url %}
+    <main class="au-auth">
+      <section class="au-art" aria-hidden="false">
+        <a href="{{ home_url }}" class="logo serif" aria-label="Elegentra home">Elegentra</a>
+        {% for icon in icons %}<span class="au-medal au-m{{ forloop.counter }}" aria-hidden="true"><img src="{{ icon }}" alt=""></span>{% endfor %}
+        <div class="au-copy">
+          <h2>Find a salon<br>you'll <span class="serif">love.</span></h2>
+          <ul class="au-perks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>Verified salons</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8Z"/></svg>Real reviews</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12Z"/></svg>Direct WhatsApp</li>
+          </ul>
+        </div>
+      </section>
 
-        {% if messages %}
-          {% for message in messages %}
-            <div class="mt-4 p-3 rounded-lg text-sm
-                        {% if message.tags == 'error' %}
-                          bg-red-100 text-red-700
-                        {% else %}
-                          bg-blue-100 text-blue-700
-                        {% endif %}">
-              {{ message }}
-            </div>
-          {% endfor %}
-        {% endif %}
+      <section class="au-panel">
+        <a href="{{ home_url }}" class="au-back">← Back to home</a>
+        <div class="au-box">
+          <span class="au-badge"><img src="{% static 'images/favicon.png' %}" alt="Elegentra"></span>
+          <p class="au-hello">Welcome to <b>Elegentra</b></p>
+          <h1>Log in or create your account</h1>
+          <p class="au-lead">Save your favourite salons, write reviews and manage your salon, all with one Google account.</p>
 
-        {% if google_oauth_enabled %}
-          <a href="{% provider_login_url 'google' next=request.GET.next %}"
-             class="mt-6 w-full flex items-center justify-center gap-3 border rounded-lg py-3 hover:bg-gray-50 transition">
-            <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" alt="">
-            <span class="font-medium">Continue with Google</span>
+          {% if messages %}
+            {% for message in messages %}
+              <div class="au-msg{% if message.tags == 'error' %} au-error{% endif %}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+
+          {% if google_oauth_enabled %}
+            <a href="{% provider_login_url 'google' next=request.GET.next %}" class="au-gbtn">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+              <span>Continue with Google</span>
+              <svg class="au-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <p class="au-note">New here? Continuing with Google creates your account. We only use your name and email.</p>
+          {% else %}
+            <div class="au-msg au-error">Login is temporarily unavailable. Please try again in a little while.</div>
+          {% endif %}
+
+          <a class="au-partner" href="{% url 'landing_partner' %}">
+            <span class="au-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg></span>
+            <span><strong>Own a salon?</strong><small>Become a Founder Partner on Elegentra</small></span>
+            <svg class="au-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-        {% else %}
-          <p class="mt-6 p-3 rounded-lg bg-red-50 text-red-600 text-sm text-center">
-            Login is temporarily unavailable. Please try again later.
-          </p>
-        {% endif %}
 
-        <p class="text-xs text-gray-400 text-center mt-6">
-          New here? Continuing with Google creates your account automatically.
-          We only use your name and email.
-        </p>
-      </div>
-    </div>
+          <p class="au-legal">By continuing you agree to Elegentra's <a href="{% url 'public_terms_and_conditions' %}">Terms</a> and <a href="{% url 'public_privacy_policy' %}">Privacy Policy</a>.</p>
+        </div>
+      </section>
+    </main>
 
     {% include "account/_google_one_tap.html" %}
     <script>
