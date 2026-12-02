@@ -144,7 +144,12 @@ DATABASES = {
 
 database_url = os.getenv("DATABASE_URL", "").strip()
 if database_url and dj_database_url:
-    DATABASES["default"] = dj_database_url.parse(database_url, conn_max_age=600, ssl_require=not DEBUG)
+    # conn_health_checks: Neon closes idle connections, so test a reused connection before
+    # each request and reconnect if it died (otherwise the first visitor after a quiet spell
+    # gets "SSL connection has been closed unexpectedly" → 500).
+    DATABASES["default"] = dj_database_url.parse(
+        database_url, conn_max_age=600, conn_health_checks=True, ssl_require=not DEBUG
+    )
 
 # ==================================================
 # AUTHENTICATION
