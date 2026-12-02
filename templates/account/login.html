@@ -64,17 +64,23 @@
       @media (prefers-reduced-motion:reduce){.au-medal{animation:none}}
       /* ---- phones: brand strip on top, sign-in sheet below ---- */
       @media (max-width:860px){
-        .au-auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-        .au-art{min-height:300px;padding:22px 20px 70px;justify-content:flex-start;gap:34px}
+        /* gold strip grows to fill the screen; the sign-in sheet is only as tall as its content */
+        .au-auth{grid-template-columns:1fr;grid-template-rows:minmax(290px,1fr) auto}
+        .au-art{min-height:0;padding:20px 20px 68px;justify-content:space-between;gap:28px;
+          background:radial-gradient(420px 320px at 0% 0%,rgba(241,221,178,.85),transparent 65%),
+                     radial-gradient(380px 300px at 100% 0%,rgba(232,207,154,.7),transparent 65%),
+                     radial-gradient(420px 300px at 100% 100%,rgba(232,207,154,.6),transparent 65%),
+                     linear-gradient(160deg,#F4E7D3 0%,#F9F1E6 55%,#F2E3CC 100%)}
         .au-art .logo{font-size:28px}
-        .au-art h2{font-size:clamp(32px,9vw,42px)}
+        .au-art h2{font-size:clamp(34px,10vw,44px);line-height:1.06}
         .au-art .au-perks{display:none}
-        .au-m1{width:84px;height:84px;right:-14px;top:18px}
-        .au-m2{display:none}
-        .au-m3{width:66px;height:66px;right:20%;top:auto;bottom:34px}
-        .au-m4{width:48px;height:48px;left:auto;right:42%;top:22px}
+        /* medallions sit fully inside the strip, on the right, never behind the headline */
+        .au-m1{width:78px;height:78px;right:20px;left:auto;top:64px}
+        .au-m2{width:46px;height:46px;right:118px;left:auto;top:40px}
+        .au-m3{width:58px;height:58px;right:46px;left:auto;top:auto;bottom:84px}
+        .au-m4{display:none}
         .au-m5{display:none}
-        .au-panel{align-items:flex-start;margin-top:-40px;padding:30px 20px 40px;border-radius:30px 30px 0 0;box-shadow:0 -18px 40px rgba(74,56,30,.08);z-index:3}
+        .au-panel{align-items:flex-start;margin-top:-40px;padding:30px 20px calc(28px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;box-shadow:0 -18px 40px rgba(74,56,30,.08);z-index:3}
         .au-badge{display:none}
         .au-hello{margin-top:0}
         .au-back{display:none}
