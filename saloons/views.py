@@ -60,6 +60,15 @@ from .utils import (
 )
 from django.utils.text import slugify
 from django.db.models import Q, Avg, Count
+from referrals.models import Referral
+from referrals.services import (
+    SESSION_KEY as REFERRAL_SESSION_KEY,
+    attach_referral,
+    can_attach as can_attach_referral,
+    find_referrer,
+    normalize_code as normalize_referral_code,
+    pending_code as pending_referral_code,
+)
 
 
 OTP_COOLDOWN_SECONDS = 5
@@ -1023,12 +1032,29 @@ def saloon_onboarding_step_one(request):
         "districts_by_state": districts_by_state,
     }
 
+    existing_referral = Referral.objects.filter(saloon=saloon).first() if saloon else None
+    context["referral_existing"] = existing_referral.code_used if existing_referral else ""
+    context["referral_allowed"] = not existing_referral and (saloon is None or can_attach_referral(saloon))
+
     if request.method == "POST":
         serializer = SaloonOnboardingStepOneSerializer(data=request.POST)
+        referral_code = normalize_referral_code(request.POST.get("referral_code"))
+        referral_error = ""
+        if context["referral_allowed"] and referral_code:
+            referrer = find_referrer(referral_code)
+            if referrer is None:
+                referral_error = "That referral code isn't valid. Check it or leave the box empty."
+            elif referrer.user_id == request.user.id:
+                referral_error = "You can't use your own referral code."
 
-        if serializer.is_valid():
+        if serializer.is_valid() and not referral_error:
             # Save profile (creates Saloon if it doesn't exist)
             serializer.save(request.user)
+            if context["referral_allowed"] and referral_code:
+                saved_saloon = Saloon.objects.filter(owner=request.user).first()
+                if saved_saloon:
+                    attach_referral(saved_saloon, referral_code)
+                    request.session.pop(REFERRAL_SESSION_KEY, None)
 
             # Update registration step if Saloon exists
             if saloon:
@@ -1052,6 +1078,7 @@ def saloon_onboarding_step_one(request):
             "opening_time": request.POST.get("opening_time", ""),
             "closing_time": request.POST.get("closing_time", ""),
             "operating_days": request.POST.getlist("operating_days"),
+            "referral_code": referral_code,
         }
         normalized_errors = {}
         for field, error_list in serializer.errors.items():
@@ -1060,6 +1087,8 @@ def saloon_onboarding_step_one(request):
             else:
                 normalized_errors[field] = str(error_list)
 
+        if referral_error:
+            normalized_errors["referral_code"] = referral_error
         context["rejection_map"] = normalized_errors
         context["is_resubmission"] = True
 
@@ -1079,6 +1108,7 @@ def saloon_onboarding_step_one(request):
             "opening_time": profile.opening_time.strftime("%H:%M") if profile and profile.opening_time else "",
             "closing_time": profile.closing_time.strftime("%H:%M") if profile and profile.closing_time else "",
             "operating_days": profile.operating_days if profile and profile.operating_days else DAY_KEYS,
+            "referral_code": pending_referral_code(request),
         }
 
     return render(request, "saloons/onboarding/onboarding_step_1.html", context)

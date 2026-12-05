@@ -15,7 +15,7 @@
 
     <section class="mt-6 grid gap-4">
       {% for title, paragraphs in page.sections %}
-        <article class="rounded-[1.6rem] border border-[#E8DECF] bg-white/78 p-5 shadow-[0_10px_28px_rgba(74,56,30,0.05)] md:p-6">
+        <article id="{{ title|slugify }}" class="rounded-[1.6rem] border border-[#E8DECF] bg-white/78 p-5 shadow-[0_10px_28px_rgba(74,56,30,0.05)] md:p-6" style="scroll-margin-top:96px">
           <h2 class="text-lg font-semibold text-[#2A2117] md:text-xl">{{ title }}</h2>
           <div class="mt-3 space-y-3 text-sm leading-7 text-[#6E5C45] md:text-[15px]">
             {% for paragraph in paragraphs %}

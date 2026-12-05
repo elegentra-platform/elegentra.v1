@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Refer &amp; Earn | Elegentra{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex,follow">{% include "referrals/_styles.html" %}{% endblock %}
+{% block content %}
+<div class="re-wrap re-stack">
+  <section class="re-hero">
+    <span class="re-eyebrow"><i></i>Refer &amp; Earn</span>
+    <h1 class="re-title">Share your link.<br>Earn <em>₹{{ reward }}</em> per salon.</h1>
+    <p class="re-sub">When a new salon registers with your code and pays their first month, we send you ₹{{ reward }} within 1–2 days.</p>
+  </section>
+
+  <section class="re-card">
+    <p class="re-muted" style="margin:0">Your referral code</p>
+    <div class="re-code" id="re-code">{{ referrer.code }}</div>
+    <div class="re-link">
+      <input class="re-input" id="re-url" value="{{ share_url }}" readonly aria-label="Your referral link">
+      <button type="button" class="re-btn re-btn-light" data-copy="#re-url">Copy</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="re-btn re-btn-wa"><i class="fa-brands fa-whatsapp"></i> Share on WhatsApp</a>
+      <button type="button" class="re-btn re-btn-light" data-copy="#re-code">Copy code</button>
+    </div>
+  </section>
+
+  <section class="re-stats">
+    <div class="re-stat"><strong>{{ joined }}</strong><span>Salons joined</span></div>
+    <div class="re-stat"><strong>₹{{ due|floatformat:0 }}</strong><span>On the way</span></div>
+    <div class="re-stat"><strong>₹{{ earned|floatformat:0 }}</strong><span>Paid to you</span></div>
+  </section>
+
+  <section class="re-card">
+    <h2 class="re-h">Your salons</h2>
+    {% for r in referrals %}
+      <div class="re-row">
+        <div>
+          <div style="font-weight:700;color:#1b1712">{{ r.saloon.name|default:"New salon (setting up)" }}</div>
+          <div class="re-muted">Joined {{ r.created_at|date:"d M Y" }}</div>
+          <span class="re-pill {{ r.progress.tone }}">{{ r.progress.label }}</span>
+          {% if r.status == "paid" %}<div class="re-muted" style="margin-top:4px">Paid {{ r.paid_at|date:"d M Y" }}{% if r.payout_reference %} · Ref {{ r.payout_reference }}{% endif %}</div>{% endif %}
+          {% if r.progress.step %}<div class="re-bar" aria-hidden="true">{% for i in "1234" %}<i class="{% if forloop.counter <= r.progress.step %}on{% endif %}"></i>{% endfor %}</div>{% endif %}
+        </div>
+        <div class="re-amt">₹{{ r.reward_amount|floatformat:0 }}</div>
+      </div>
+    {% empty %}
+      <p class="re-muted" style="margin:10px 0 0">No salons yet. Share your link with a salon owner you know. It's the easiest ₹{{ reward }} you'll make today.</p>
+    {% endfor %}
+  </section>
+
+  <section class="re-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div>
+      <h2 class="re-h">Payout details</h2>
+      <div class="re-muted">{{ referrer.payout_masked }}</div>
+    </div>
+    <a href="{% url 'refer_home' %}?edit=payout" class="re-btn re-btn-light">Change</a>
+  </section>
+
+  <p class="re-muted" style="text-align:center">Only new salons count, one reward per salon. <a href="{% url 'public_terms_and_conditions' %}#refer-earn" style="color:#8A6A2E;font-weight:600">Full terms</a></p>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var el=document.querySelector(btn.getAttribute('data-copy'));
+    var text=el.value||el.textContent.trim();
+    var done=function(){var t=btn.textContent;btn.textContent='Copied ✓';setTimeout(function(){btn.textContent=t;},1500);};
+    if(navigator.clipboard){navigator.clipboard.writeText(text).then(done);}else{el.select&&el.select();document.execCommand('copy');done();}
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Refer &amp; Earn | Elegentra{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex,follow">{% include "referrals/_styles.html" %}{% endblock %}
+{% block content %}
+<div class="re-wrap re-stack">
+  {% if not is_edit %}
+  <section class="re-hero">
+    <span class="re-eyebrow"><i></i>Refer &amp; Earn</span>
+    <h1 class="re-title">Refer a salon.<br>Earn <em>₹{{ reward }}.</em></h1>
+    <p class="re-sub">Know a salon, spa or barber that isn't on Elegentra yet? Share your link. When they join and make their first payment, you earn ₹{{ reward }}.</p>
+    <div class="re-steps">
+      <div class="re-step"><b>1</b><p>Add where we should send your money</p></div>
+      <div class="re-step"><b>2</b><p>Share your link or code with salon owners</p></div>
+      <div class="re-step"><b>3</b><p>Get ₹{{ reward }} 1–2 days after their first payment</p></div>
+    </div>
+  </section>
+  {% endif %}
+
+  <form method="post" class="re-card" novalidate>
+    {% csrf_token %}
+    <h2 class="re-h">{% if is_edit %}Update payout details{% else %}Where should we send your reward?{% endif %}</h2>
+    <p class="re-muted" style="margin-top:6px">We pay rewards by hand to the details saved here. Only the Elegentra team can see them in full.</p>
+
+    <div class="re-seg" role="radiogroup" aria-label="Payout method">
+      {% for radio in form.payout_method %}
+        <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+      {% endfor %}
+    </div>
+
+    <div data-method="upi">
+      <label class="re-label" for="id_upi_id">UPI ID or GPay number</label>
+      <input class="re-input" id="id_upi_id" name="upi_id" value="{{ form.upi_id.value|default:'' }}" placeholder="name@okaxis or 98765 43210" autocomplete="off">
+      {% for e in form.upi_id.errors %}<div class="re-err">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div data-method="bank">
+      <label class="re-label" for="id_bank_holder_name">Account holder name</label>
+      <input class="re-input" id="id_bank_holder_name" name="bank_holder_name" value="{{ form.bank_holder_name.value|default:'' }}" autocomplete="name">
+      {% for e in form.bank_holder_name.errors %}<div class="re-err">{{ e }}</div>{% endfor %}
+      <label class="re-label" for="id_bank_account_number">Account number</label>
+      <input class="re-input" id="id_bank_account_number" name="bank_account_number" inputmode="numeric" autocomplete="off" value="{{ form.bank_account_number.value|default:'' }}">
+      {% for e in form.bank_account_number.errors %}<div class="re-err">{{ e }}</div>{% endfor %}
+      <label class="re-label" for="id_bank_account_number_confirm">Type the account number again</label>
+      <input class="re-input" id="id_bank_account_number_confirm" name="bank_account_number_confirm" inputmode="numeric" autocomplete="off" value="{{ form.bank_account_number_confirm.value|default:'' }}" onpaste="return false">
+      {% for e in form.bank_account_number_confirm.errors %}<div class="re-err">{{ e }}</div>{% endfor %}
+      <label class="re-label" for="id_bank_ifsc">IFSC code</label>
+      <input class="re-input" id="id_bank_ifsc" name="bank_ifsc" value="{{ form.bank_ifsc.value|default:'' }}" placeholder="SBIN0001234" style="text-transform:uppercase" autocomplete="off">
+      {% for e in form.bank_ifsc.errors %}<div class="re-err">{{ e }}</div>{% endfor %}
+    </div>
+
+    <label class="re-muted" style="display:flex;gap:10px;align-items:flex-start;margin-top:18px;cursor:pointer">
+      <input type="checkbox" name="agree" value="on" style="margin-top:3px;accent-color:#B58C4E" {% if form.agree.value or is_edit %}checked{% endif %}>
+      <span>I agree to the <a href="{% url 'public_terms_and_conditions' %}#refer-earn" style="color:#8A6A2E;font-weight:600">Refer &amp; Earn terms</a> and allow Elegentra to store these details to pay my rewards.</span>
+    </label>
+    {% for e in form.agree.errors %}<div class="re-err">{{ e }}</div>{% endfor %}
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="submit" class="re-btn re-btn-dark">{% if is_edit %}Save details{% else %}Get my referral link{% endif %}</button>
+      {% if is_edit %}<a href="{% url 'refer_home' %}" class="re-btn re-btn-light">Cancel</a>{% endif %}
+    </div>
+  </form>
+</div>
+<script>
+(function(){
+  var radios=document.querySelectorAll('input[name="payout_method"]');
+  function sync(){
+    var v=(document.querySelector('input[name="payout_method"]:checked')||{}).value||'upi';
+    document.querySelectorAll('[data-method]').forEach(function(el){el.style.display=el.getAttribute('data-method')===v?'':'none';});
+  }
+  radios.forEach(function(r){r.addEventListener('change',sync);});
+  sync();
+})();
+</script>
+{% endblock %}

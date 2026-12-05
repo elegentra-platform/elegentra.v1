@@ -16,6 +16,7 @@ urlpatterns = [
 
     path('', include('public.landing_urls')),
     path('', include('public.urls')),
+    path('', include('referrals.urls')),
 
     path('accounts/', include('allauth.urls')),
     path('accounts/', include('accounts.urls')),

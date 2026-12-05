@@ -58,6 +58,7 @@ def _common_context():
         "refund_url": reverse("public_cancellation_refund_policy"),
         "contact_url": reverse("public_contact_support"),
         "login_url": reverse("account_login"),
+        "refer_url": reverse("refer_home"),
     }
 
 

@@ -423,3 +423,47 @@ img{display:block;max-width:100%}
   .hero .glow.g1{width:260px;height:260px;left:-90px;top:12%}
   .hero .glow.g2{width:240px;height:240px;right:-80px;bottom:10%}
 }
+
+/* Refer & Earn promo (home) */
+.refer{position:relative;overflow:hidden;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:24px;padding:56px 56px}
+.refer .h2{font-size:clamp(32px,4.2vw,50px)}
+.refer .lead{margin-left:0;font-size:16.5px}
+.refer-steps{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
+.refer-steps li{display:flex;align-items:center;gap:12px;color:var(--ink2);font-weight:600;font-size:15px}
+.refer-steps b{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--goldSoft);border:1px solid rgba(181,140,78,.35);color:#8A6A2E;font-size:13px}
+.refer-actions{display:flex;margin-top:30px}
+.refer-fine{margin:16px 0 0;color:var(--muted);font-size:13px}
+.refer-fine a{color:#8A6A2E;font-weight:700}
+.refer-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px}
+.refer-coin{position:relative;z-index:2;width:220px;height:220px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 32% 28%,#fff6e0 0%,#e9cf98 38%,#c89a52 72%,#a77a3a 100%);
+  box-shadow:0 30px 60px rgba(120,84,30,.28),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -10px 24px rgba(90,60,20,.25);animation:referFloat 6s ease-in-out infinite}
+.refer-coin:before{content:"";position:absolute;inset:14px;border-radius:50%;border:2px dashed rgba(255,255,255,.55)}
+.refer-rs{font-size:52px;font-weight:800;letter-spacing:-.04em;color:#3d2a10;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.refer-per{margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5a3f17}
+.refer-shape{position:absolute;z-index:1;pointer-events:none}
+.refer-shape.coin-sm{width:58px;height:58px;left:8%;top:10%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#5a3f17;
+  background:radial-gradient(circle at 32% 28%,#fff6e0 0%,#e9cf98 45%,#c39550 100%);box-shadow:0 14px 28px rgba(120,84,30,.22),inset 0 -4px 10px rgba(90,60,20,.2);transform:rotate(-14deg);animation:referFloat 7s ease-in-out infinite reverse}
+.refer-shape.ring{width:74px;height:74px;right:6%;bottom:10%;border-radius:50%;border:3px solid rgba(181,140,78,.45)}
+.refer-shape.spark{width:16px;height:16px;background:#C9A15E;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.refer-shape.s1{right:16%;top:12%}
+.refer-shape.s2{left:16%;bottom:16%;width:11px;height:11px;opacity:.7}
+@keyframes referFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.theme-browse .refer{background:linear-gradient(135deg,rgba(255,250,244,.9),rgba(247,239,229,.75))}
+@media (max-width:900px){
+  .refer{grid-template-columns:1fr;padding:44px 28px;text-align:center}
+  .refer .lead{margin-left:auto}
+  .refer-steps{justify-items:center;max-width:360px;margin-left:auto;margin-right:auto}
+  .refer-steps li{width:100%;text-align:left}
+  .refer-actions{justify-content:center}
+  .refer-art{order:-1;min-height:200px}
+  .refer-coin{width:160px;height:160px}
+  .refer-rs{font-size:38px}
+}
+@media (max-width:560px){
+  .refer{padding:34px 20px}
+  .refer .h2 br{display:none}
+  .refer-shape.coin-sm{width:44px;height:44px;font-size:18px;left:6%}
+  .refer-shape.ring{width:56px;height:56px}
+}
+@media (prefers-reduced-motion:reduce){.refer-coin{animation:none}}

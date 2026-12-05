@@ -1,0 +1,86 @@
+{% extends "staffpanel/base.html" %}
+{% block content %}
+<style>
+  .rf-card{margin-top:16px;border:1px solid #d8e0ea;border-radius:12px;background:#fff;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .rf-row{display:grid;gap:10px;padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+  .rf-row:last-child{border-bottom:0}
+  @media (min-width:900px){.rf-pay{grid-template-columns:1.2fr 1.6fr 1.4fr}.rf-all{grid-template-columns:1.3fr 1fr 1fr 1fr}.rf-ref{grid-template-columns:1fr 1.6fr 1fr}}
+  .rf-muted{color:#64748b;font-size:12.5px}
+  .rf-badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+  .rf-registered{background:#f1f5f9;color:#475569}.rf-due{background:#fef3c7;color:#92400e}.rf-paid{background:#dcfce7;color:#166534}.rf-cancelled{background:#fee2e2;color:#991b1b}
+  .rf-input{border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;font-size:14px;min-width:0;flex:1}
+  .rf-btn{border:0;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .rf-btn-go{background:#166534;color:#fff}.rf-btn-x{background:#fff;color:#991b1b;border:1px solid #fecaca}
+  .rf-mono{font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+</style>
+
+<div class="flex flex-wrap items-baseline justify-between gap-2">
+  <h2 class="text-xl font-semibold">Refer &amp; Earn</h2>
+  <p class="text-sm text-slate-500">₹199 per new salon, due after the salon's first full payment. Pay within 1–2 days.</p>
+</div>
+
+<h3 class="mt-6 text-base font-semibold">To pay ({{ to_pay|length }})</h3>
+<div class="rf-card">
+  {% for r in to_pay %}
+    <div class="rf-row rf-pay">
+      <div>
+        <strong>₹{{ r.reward_amount|floatformat:0 }}</strong> → {{ r.referrer.user.get_full_name|default:r.referrer.user.email }}
+        <div class="rf-muted">{{ r.referrer.user.email }} · code {{ r.code_used }}</div>
+        <div class="rf-muted">Salon: <a href="{% url 'staffpanel:saloon_review' r.saloon.id %}" style="color:#9A7B47">{{ r.saloon.name|default:"(no name)" }}</a> · paid {{ r.first_payment.amount|floatformat:0 }} on {{ r.reward_due_at|date:"d M Y H:i" }}</div>
+      </div>
+      <div class="rf-mono">{{ r.referrer.payout_full }}</div>
+      <div>
+        <form method="post" action="{% url 'staffpanel:referral_mark_paid' r.id %}" style="display:flex;gap:6px">
+          {% csrf_token %}
+          <input class="rf-input" name="payout_reference" placeholder="UTR / transaction ref" required>
+          <button class="rf-btn rf-btn-go">Mark paid</button>
+        </form>
+        <form method="post" action="{% url 'staffpanel:referral_cancel' r.id %}" style="display:flex;gap:6px;margin-top:6px" onsubmit="return confirm('Cancel this reward?')">
+          {% csrf_token %}
+          <input class="rf-input" name="reason" placeholder="Reason (fraud, refund…)">
+          <button class="rf-btn rf-btn-x">Cancel</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-sm text-slate-500">Nothing to pay right now.</p>
+  {% endfor %}
+</div>
+
+<h3 class="mt-8 text-base font-semibold">Referred salons</h3>
+<div class="rf-card">
+  {% for r in all_referrals %}
+    <div class="rf-row rf-all">
+      <div>
+        <a href="{% url 'staffpanel:saloon_review' r.saloon.id %}" class="font-semibold" style="color:#0f172a">{{ r.saloon.name|default:"(setting up)" }}</a>
+        <div class="rf-muted">Joined {{ r.created_at|date:"d M Y" }} · salon {{ r.saloon.get_approval_status_display }}</div>
+      </div>
+      <div>{{ r.referrer.user.email }}<div class="rf-muted">code {{ r.code_used }}</div></div>
+      <div><span class="rf-badge rf-{{ r.status }}">{{ r.get_status_display }}</span>{% if r.staff_note %}<div class="rf-muted">{{ r.staff_note }}</div>{% endif %}</div>
+      <div class="rf-muted">
+        {% if r.status == "paid" %}Paid {{ r.paid_at|date:"d M Y" }} · UTR {{ r.payout_reference }}<br>to {{ r.paid_to }}{% if r.paid_by %} · by {{ r.paid_by.email }}{% endif %}
+        {% elif r.status == "due" %}Due since {{ r.reward_due_at|date:"d M Y" }}
+        {% else %}Waiting for first payment{% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-sm text-slate-500">No referred salons yet.</p>
+  {% endfor %}
+</div>
+
+<h3 class="mt-8 text-base font-semibold">Referrers ({{ referrers|length }})</h3>
+<div class="rf-card">
+  {% for p in referrers %}
+    <div class="rf-row rf-ref">
+      <div>
+        <strong>{{ p.user.get_full_name|default:p.user.email }}</strong>
+        <div class="rf-muted">{{ p.user.email }} · code <span class="rf-mono">{{ p.code }}</span>{% if p.is_blocked %} · <span style="color:#991b1b">blocked</span>{% endif %}</div>
+      </div>
+      <div class="rf-mono">{{ p.payout_full }}</div>
+      <div class="rf-muted">{{ p.salons }} salon{{ p.salons|pluralize }} · {{ p.due_count }} due · {{ p.paid_count }} paid<br>Since {{ p.created_at|date:"d M Y" }}</div>
+    </div>
+  {% empty %}
+    <p class="text-sm text-slate-500">Nobody has joined Refer &amp; Earn yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

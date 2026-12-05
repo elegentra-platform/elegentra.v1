@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     'plans',
     'analytics',
     'staffpanel',
+    'referrals',
 ]
 
 SITE_ID = 1

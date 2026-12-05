@@ -19,6 +19,7 @@ from saloons.models import GalleryPost, Saloon, SaloonRejectionReason
 from services.models import MainCategory, Service, ServiceCategory
 from plans.billing import FOUNDER_PARTNER_LIMIT, assign_subscription_trial_on_approval, founder_spots_left
 from plans.models import SaloonSubscription, SubscriptionPaymentHistory, SubscriptionWebhookEvent
+from referrals.models import Referral, Referrer
 from .models import StaffPanelSetting, StaffProfile
 
 TEST_SALOON_MODE_KEY = "test_saloon_mode"
@@ -160,6 +161,8 @@ def _staff_context(request, extra=None):
         "is_staff_admin": role in {StaffProfile.ROLE_ADMIN, StaffProfile.ROLE_SUPER_ADMIN},
         "is_staff_super_admin": role == StaffProfile.ROLE_SUPER_ADMIN,
     }
+    if context["is_staff_super_admin"]:
+        context["referrals_due_count"] = Referral.objects.filter(status=Referral.STATUS_DUE).count()
     if extra:
         context.update(extra)
     return context
@@ -1094,3 +1097,58 @@ def feature_flags(request):
 
 
 
+
+
+@super_admin_required
+def referrals_overview(request):
+    referrals = Referral.objects.select_related("saloon", "referrer__user", "first_payment", "paid_by")
+    to_pay = referrals.filter(status=Referral.STATUS_DUE).order_by("reward_due_at")
+    referrers = (
+        Referrer.objects.select_related("user")
+        .annotate(
+            salons=Count("referrals"),
+            paid_count=Count("referrals", filter=Q(referrals__status=Referral.STATUS_PAID)),
+            due_count=Count("referrals", filter=Q(referrals__status=Referral.STATUS_DUE)),
+        )
+        .order_by("-salons", "-created_at")
+    )
+    return render(request, "staffpanel/referrals.html", _staff_context(request, {
+        "active_tab": "referrals",
+        "to_pay": to_pay,
+        "all_referrals": referrals.order_by("-created_at")[:200],
+        "referrers": referrers,
+    }))
+
+
+@require_POST
+@super_admin_required
+def referral_mark_paid(request, referral_id):
+    referral = get_object_or_404(Referral.objects.select_related("referrer"), id=referral_id)
+    reference = (request.POST.get("payout_reference") or "").strip()[:80]
+    if referral.status != Referral.STATUS_DUE:
+        messages.error(request, "Only rewards that are due can be marked as paid.")
+    elif not reference:
+        messages.error(request, "Enter the UTR / transaction reference.")
+    else:
+        referral.status = Referral.STATUS_PAID
+        referral.paid_at = timezone.now()
+        referral.payout_reference = reference
+        referral.paid_to = referral.referrer.payout_full[:255]
+        referral.paid_by = request.user
+        referral.save(update_fields=["status", "paid_at", "payout_reference", "paid_to", "paid_by", "updated_at"])
+        messages.success(request, f"Marked ₹{int(referral.reward_amount)} as paid for {referral.saloon.name or 'salon'}.")
+    return redirect("staffpanel:referrals")
+
+
+@require_POST
+@super_admin_required
+def referral_cancel(request, referral_id):
+    referral = get_object_or_404(Referral, id=referral_id)
+    if referral.status == Referral.STATUS_PAID:
+        messages.error(request, "A paid reward can't be cancelled.")
+    else:
+        referral.status = Referral.STATUS_CANCELLED
+        referral.staff_note = (request.POST.get("reason") or "").strip()[:255]
+        referral.save(update_fields=["status", "staff_note", "updated_at"])
+        messages.success(request, "Referral cancelled.")
+    return redirect("staffpanel:referrals")

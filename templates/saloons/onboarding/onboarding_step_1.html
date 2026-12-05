@@ -303,6 +303,32 @@
       </div>
     </div>
 
+    {% if referral_existing %}
+    <div class="bg-white rounded-2xl p-8 shadow-sm">
+      <h2 class="text-lg font-medium mb-2">Referral code</h2>
+      <p class="text-sm text-gray-600">You registered with code <strong>{{ referral_existing }}</strong>.</p>
+    </div>
+    {% elif referral_allowed %}
+    <div class="bg-white rounded-2xl p-8 shadow-sm">
+      <h2 class="text-lg font-medium mb-2">Referral code <span class="text-sm font-normal text-gray-500">(optional)</span></h2>
+      <p class="text-sm text-gray-600 mb-4">Did someone tell you about Elegentra? Enter their code so they get thanked.</p>
+      <input
+        type="text"
+        name="referral_code"
+        value="{{ data.referral_code|default:'' }}"
+        maxlength="12"
+        autocomplete="off"
+        style="text-transform:uppercase"
+        placeholder="e.g. K7M2QX"
+        class="w-full rounded-xl bg-gray-50 border px-4 py-3
+        {% if rejection_map.referral_code %}border-red-500{% else %}border-gray-200{% endif %}"
+      >
+      {% if rejection_map.referral_code %}
+        <p class="text-sm text-red-600 mt-1">{{ rejection_map.referral_code }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <div class="flex justify-end">
       <button class="bg-black text-white px-12 py-3 rounded-xl">
         {% if is_resubmission %}

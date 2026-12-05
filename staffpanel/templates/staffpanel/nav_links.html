@@ -17,6 +17,7 @@
     <div class="staff-nav-divider"></div>
     <a href="{% url 'staffpanel:admin_management' %}" class="staff-nav-link {% if active_tab == 'admin_management' %}is-active{% endif %}"><i class="fa-solid fa-user-shield mr-2"></i> Admin Management</a>
     <a href="{% url 'staffpanel:founder_program' %}" class="staff-nav-link {% if active_tab == 'founder_program' %}is-active{% endif %}"><i class="fa-solid fa-crown mr-2"></i> Founder Program</a>
+    <a href="{% url 'staffpanel:referrals' %}" class="staff-nav-link {% if active_tab == 'referrals' %}is-active{% endif %}"><i class="fa-solid fa-gift mr-2"></i> Referrals{% if referrals_due_count %} <span style="margin-left:6px;border-radius:999px;background:#fef3c7;color:#92400e;padding:0 8px;font-size:12px">{{ referrals_due_count }}</span>{% endif %}</a>
     <a href="{% url 'staffpanel:plans' %}" class="staff-nav-link {% if active_tab == 'plans' %}is-active{% endif %}"><i class="fa-solid fa-layer-group mr-2"></i> Plans</a>
     <a href="{% url 'staffpanel:analytics' %}" class="staff-nav-link {% if active_tab == 'analytics' %}is-active{% endif %}"><i class="fa-solid fa-chart-pie mr-2"></i> Analytics</a>
     <a href="{% url 'staffpanel:audit_logs' %}" class="staff-nav-link {% if active_tab == 'audit_logs' %}is-active{% endif %}"><i class="fa-solid fa-clock-rotate-left mr-2"></i> Audit Logs</a>
