@@ -12,11 +12,19 @@ _old_site = {
     "brand/": "landing_home",
     "brand/index.html": "landing_home",
     "partners.html": "landing_partner",
-    "pricing.html": "partner_pricing",
     "contact.html": "public_contact_support",
     "privacy.html": "public_privacy_policy",
     "terms.html": "public_terms_and_conditions",
 }
+# Short addresses Google indexed from the old site (with and without the slash).
+for _short, _name in {
+    "partners": "landing_partner",
+    "contact": "public_contact_support",
+    "privacy": "public_privacy_policy",
+    "terms": "public_terms_and_conditions",
+}.items():
+    _old_site[_short] = _name
+    _old_site[_short + "/"] = _name
 
 urlpatterns = [
     path("", landing_views.landing_home, name="landing_home"),
@@ -25,4 +33,7 @@ urlpatterns = [
     path("welcome/", RedirectView.as_view(pattern_name="landing_home", permanent=True)),
 ] + [
     path(old, RedirectView.as_view(pattern_name=name, permanent=True)) for old, name in _old_site.items()
+] + [
+    path(old, RedirectView.as_view(url="/partner/#pricing", permanent=True))
+    for old in ("pricing.html", "pricing", "pricing/")
 ]

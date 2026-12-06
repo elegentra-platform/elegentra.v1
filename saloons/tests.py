@@ -619,7 +619,7 @@ class ReviewRatingsDesignTests(PublicReviewTests):
         self.assertEqual(aspects["staff"], 80)
         self.assertIsNone(aspects["ambience"])
         self.assertContains(page, 'id="public-tab-reviews"')
-        self.assertContains(page, "Reviews &amp; Ratings")
+        self.assertContains(page, "<span class=\"amp\">&amp;</span> Ratings")
         self.assertContains(page, "Edit your review")
 
     def test_overall_rating_required(self):

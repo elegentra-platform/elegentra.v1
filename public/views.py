@@ -1644,7 +1644,7 @@ def llms_txt(request):
         f"- [Browse salons]({url('public_home')}): salons near you",
         f"- [Search]({url('public_search')}): search salons by name, service or category",
         f"- [For salon owners]({url('landing_partner')}): list a salon, Founder Partner offer",
-        f"- [Pricing]({url('partner_pricing')}): subscription plans for salons",
+        f"- [Pricing]({url('landing_partner')}#pricing): founder and standard monthly plans for salons",
         f"- [FAQ]({url('public_faq')}): common questions",
         "",
     ]

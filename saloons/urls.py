@@ -1,11 +1,13 @@
-﻿from django.urls import path
+from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 from .import dashboard_views
 from . import gallery_views
 
 urlpatterns = [
     path("partner/", views.partner_home, name="partner_home"),
-    path("partner/pricing/", views.partner_pricing, name="partner_pricing"),
+    # Pricing lives on the partner page now; the old pricing page address forwards there.
+    path("partner/pricing/", RedirectView.as_view(url="/partner/#pricing", permanent=True), name="partner_pricing"),
 
     path("dashboard/<str:username>/", dashboard_views.dashboard_overview, name="saloon_dashboard"),
     path("dashboard/<str:username>/connect/myfestivo/", dashboard_views.dashboard_connect_myfestivo, name="saloon_dashboard_connect_myfestivo"),

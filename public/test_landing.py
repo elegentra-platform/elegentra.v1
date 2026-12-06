@@ -16,12 +16,19 @@ class LandingRoutesTests(TestCase):
 
     def test_old_landing_site_addresses_redirect(self):
         expected = {
-            "/pricing.html": "/saloons/partner/pricing/",
+            "/pricing.html": "/partner/#pricing",
+            "/saloons/partner/pricing/": "/partner/#pricing",
             "/partners.html": "/partner/",
             "/partner-with-us/": "/partner/",
             "/contact.html": "/contact-support/",
             "/privacy.html": "/privacy-policy/",
             "/terms.html": "/terms-and-conditions/",
+            "/terms": "/terms-and-conditions/",
+            "/privacy": "/privacy-policy/",
+            "/contact": "/contact-support/",
+            "/pricing": "/partner/#pricing",
+            "/partners": "/partner/",
+            "/pricing/": "/partner/#pricing",
             "/index.html": "/",
             "/brand/index.html": "/",
             "/welcome/": "/",

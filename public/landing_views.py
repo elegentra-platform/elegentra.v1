@@ -54,7 +54,7 @@ def _common_context():
         "new_partner_url": reverse("landing_partner"),
         "landing_url": reverse("landing_home"),
         "register_url": f"{reverse('account_login')}?next={reverse('partner_home')}",
-        "pricing_url": reverse("partner_pricing"),
+        "pricing_url": reverse("landing_partner") + "#pricing",
         "faq_url": reverse("public_faq"),
         "privacy_url": reverse("public_privacy_policy"),
         "terms_url": reverse("public_terms_and_conditions"),
