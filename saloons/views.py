@@ -61,6 +61,7 @@ from .utils import (
 from django.utils.text import slugify
 from django.db.models import Q, Avg, Count
 from referrals.models import Referral
+from .review_aspects import ASPECT_KEYS, ASPECTS, SCORE_LABELS, percent as review_percent
 from referrals.services import (
     SESSION_KEY as REFERRAL_SESSION_KEY,
     attach_referral,
@@ -261,12 +262,21 @@ def _get_review_summary(saloon):
     summary = saloon.reviews.filter(is_visible=True).aggregate(
         average=Avg("rating"),
         total=Count("id"),
+        **{f"{key}_avg": Avg(key) for key in ASPECT_KEYS},
+        **{f"{key}_count": Count(key) for key in ASPECT_KEYS},
     )
     average = summary["average"] or 0
     total = summary["total"] or 0
+    aspects = []
+    for aspect in ASPECTS:
+        pct = review_percent(summary[f"{aspect['key']}_avg"])
+        aspects.append({**aspect, "percent": pct, "count": summary[f"{aspect['key']}_count"]})
     return {
         "average": round(float(average), 1) if total else 0,
+        "percent": review_percent(average) if total else 0,
         "total": total,
+        "aspects": aspects,
+        "has_aspects": any(a["percent"] is not None for a in aspects),
     }
 
 
@@ -444,6 +454,17 @@ def _saloon_breadcrumbs(request, saloon, profile, display_name):
     ])
 
 
+REVIEW_TEXT_MAX = 500
+AVATAR_COLORS = ["#d4889a", "#b48ad4", "#7aa5d8", "#6fb89a", "#d9a25f", "#c98b6b", "#8a9bd1"]
+
+REVIEW_SORTS = {
+    "recent": ("Most recent", ["-created_at", "-id"]),
+    "highest": ("Highest rated", ["-rating", "-created_at"]),
+    "lowest": ("Lowest rated", ["rating", "-created_at"]),
+}
+REVIEWS_PER_PAGE = 10
+
+
 def _build_review_cards(reviews, current_user=None):
     usernames = [review.reviewer_name for review in reviews if review.reviewer_name]
     users = {
@@ -463,12 +484,21 @@ def _build_review_cards(reviews, current_user=None):
             if social_account:
                 avatar_url = social_account.get_avatar_url()
 
+        aspect_chips = [
+            {**aspect, "score": getattr(review, aspect["key"]), "percent": review_percent(getattr(review, aspect["key"]))}
+            for aspect in ASPECTS
+            if getattr(review, aspect["key"], None)
+        ]
         cards.append({
             "id": review.id,
             "display_name": display_name,
             "avatar_url": avatar_url,
-            "date_label": timezone.localtime(review.created_at).strftime("%b %d, %Y · %I:%M %p").lstrip("0"),
+            "avatar_color": AVATAR_COLORS[sum(map(ord, display_name or "?")) % len(AVATAR_COLORS)],
+            "date_label": timezone.localtime(review.created_at).strftime("%b %d, %Y").replace(" 0", " "),
             "rating": review.rating,
+            "stars": range(review.rating),
+            "empty_stars": range(5 - review.rating),
+            "aspects": aspect_chips,
             "review_text": review.review_text,
             "initial": (display_name[:1] or "?").upper(),
             "can_edit": bool(
@@ -1421,8 +1451,17 @@ def public_saloon(request, slug):
     gallery_posts = _gallery_posts_with_images(saloon)
     gallery_items = _gallery_media_items(saloon)
     review_summary = _get_review_summary(saloon)
-    reviews = saloon.reviews.filter(is_visible=True)[:8]
+    review_sort = request.GET.get("rsort") if request.GET.get("rsort") in REVIEW_SORTS else "recent"
+    try:
+        review_limit = max(REVIEWS_PER_PAGE, min(int(request.GET.get("rshow", REVIEWS_PER_PAGE)), 500))
+    except (TypeError, ValueError):
+        review_limit = REVIEWS_PER_PAGE
+    reviews = saloon.reviews.filter(is_visible=True).order_by(*REVIEW_SORTS[review_sort][1])[:review_limit]
     review_cards = _build_review_cards(reviews, request.user)
+    my_review = (
+        saloon.reviews.filter(is_visible=True, reviewer_name=request.user.username).first()
+        if request.user.is_authenticated else None
+    )
     hours_summary = _build_hours_summary(profile)
     related_saloons = _related_saloons(saloon, profile, request=request)
     district_name = profile.district.name if profile and profile.district else ""
@@ -1455,6 +1494,11 @@ def public_saloon(request, slug):
             "reviews": reviews,
             "review_cards": review_cards,
             "review_summary": review_summary,
+            "review_sort": review_sort,
+            "review_sorts": [(key, label) for key, (label, _) in REVIEW_SORTS.items()],
+            "review_more_limit": review_limit + REVIEWS_PER_PAGE if review_summary["total"] > review_limit else 0,
+            "my_review": my_review,
+            "write_review_url": reverse("public_saloon_add_review", kwargs={"slug": saloon.slug}),
             "hours_summary": hours_summary,
             "location_label": location_label,
             "district_name": district_name,
@@ -1569,83 +1613,101 @@ def public_service_interest(request, slug):
     })
 
 
-def public_saloon_add_review(request, slug):
-    saloon = get_object_or_404(
-        Saloon,
+def _review_salon(slug):
+    return get_object_or_404(
+        _platform_visible_saloons(Saloon.objects.filter(is_active=True, approval_status=Saloon.APPROVAL_APPROVED)),
         slug=slug,
-        is_active=True,
-        approval_status=Saloon.APPROVAL_APPROVED,
     )
 
-    if not request.user.is_authenticated:
-        messages.error(request, "Please log in to submit a review.")
-        return redirect(f"{reverse('account_login')}?next={reverse('public_saloon', kwargs={'slug': slug})}#about")
 
-    if request.method != "POST":
-        return redirect("public_saloon", slug=slug)
+def _reviews_url(slug):
+    return f"{reverse('public_saloon', kwargs={'slug': slug})}#reviews"
 
-    review_text = (request.POST.get("review_text") or "").strip()
-    rating_raw = (request.POST.get("rating") or "").strip()
 
+def _parse_score(raw, allow_blank):
     try:
-        rating = int(rating_raw)
+        value = int((raw or "").strip())
     except (TypeError, ValueError):
-        rating = 0
+        return None if allow_blank else 0
+    if value in (1, 2, 3, 4, 5):
+        return value
+    return None if allow_blank else 0
 
-    reviewer_name = request.user.username
 
-    if not review_text or rating not in [1, 2, 3, 4, 5]:
-        messages.error(request, "Please add a review and choose a valid star rating.")
-        return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
+def _review_write_page(request, saloon, review=None):
+    """Full-page 'Write a Review' (new or edit). POST saves and returns to the Reviews tab."""
+    profile = getattr(saloon, "profile", None)
+    form = {
+        "rating": review.rating if review else 0,
+        "review_text": review.review_text if review else "",
+        **{key: (getattr(review, key) if review else None) for key in ASPECT_KEYS},
+    }
+    error = ""
+    if request.method == "POST":
+        form["rating"] = _parse_score(request.POST.get("rating"), allow_blank=False)
+        form["review_text"] = (request.POST.get("review_text") or "").strip()[:REVIEW_TEXT_MAX]
+        for key in ASPECT_KEYS:
+            form[key] = _parse_score(request.POST.get(key), allow_blank=True)
+        if not form["rating"]:
+            error = "Please choose your overall star rating."
+        elif not form["review_text"]:
+            error = "Please write a few words about your visit."
+        else:
+            if review is None:
+                review = SaloonReview(saloon=saloon, reviewer_name=request.user.username[:120])
+                messages.success(request, "Thanks for sharing your review.")
+            else:
+                messages.success(request, "Your review was updated.")
+            review.rating = form["rating"]
+            review.review_text = form["review_text"]
+            for key in ASPECT_KEYS:
+                setattr(review, key, form[key])
+            review.save()
+            return redirect(_reviews_url(saloon.slug))
+        messages.error(request, error)
 
-    SaloonReview.objects.create(
-        saloon=saloon,
-        reviewer_name=reviewer_name[:120],
-        rating=rating,
-        review_text=review_text,
-    )
-    messages.success(request, "Thanks for sharing your review.")
-    return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
+    aspects = [{**aspect, "score": form[aspect["key"]]} for aspect in ASPECTS]
+    return render(request, "saloons/review_write.html", {
+        "saloon": saloon,
+        "profile": profile,
+        "display_name": _display_name(saloon, profile),
+        "location_label": ", ".join(p for p in [profile.city if profile else "", profile.district.name if profile and profile.district_id else ""] if p),
+        "banner_url": saloon.banner_image.url if saloon.banner_image else "",
+        "form": form,
+        "aspects": aspects,
+        "score_labels": SCORE_LABELS,
+        "is_edit": review is not None and review.pk is not None,
+        "review": review,
+        "text_max": REVIEW_TEXT_MAX,
+        "back_url": _reviews_url(saloon.slug),
+        "seo": build_seo_payload(
+            request,
+            title=f"Write a review for {_display_name(saloon, profile)} | Elegentra",
+            description="Share your experience and help others choose the right salon.",
+            robots="noindex,follow",
+        ),
+    })
+
+
+def public_saloon_add_review(request, slug):
+    saloon = _review_salon(slug)
+    if not request.user.is_authenticated:
+        if request.method == "POST":
+            messages.error(request, "Please log in to submit a review.")
+        return redirect(f"{reverse('account_login')}?next={request.path}")
+    # One review per person per salon: writing again edits the existing one.
+    existing = saloon.reviews.filter(is_visible=True, reviewer_name=request.user.username).first()
+    return _review_write_page(request, saloon, existing)
 
 
 @login_required
 def public_saloon_edit_review(request, slug, review_id):
-    saloon = get_object_or_404(
-        Saloon,
-        slug=slug,
-        is_active=True,
-        approval_status=Saloon.APPROVAL_APPROVED,
-    )
+    saloon = _review_salon(slug)
     review = get_object_or_404(SaloonReview, id=review_id, saloon=saloon, is_visible=True)
-
     if review.reviewer_name != request.user.username:
         messages.error(request, "You can only edit your own review.")
-        return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
-
-    if request.method != "POST":
-        return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
-
-    review_text = (request.POST.get("review_text") or "").strip()
-    rating_raw = (request.POST.get("rating") or "").strip()
-
-    try:
-        rating = int(rating_raw)
-    except (TypeError, ValueError):
-        rating = 0
-
-    if not review_text or rating not in [1, 2, 3, 4, 5]:
-        messages.error(request, "Please add a review and choose a valid star rating.")
-        return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
-
-    if review.rating == rating and review.review_text == review_text:
-        messages.info(request, "No changes were made to your review.")
-        return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
-
-    review.rating = rating
-    review.review_text = review_text
-    review.save(update_fields=["rating", "review_text", "updated_at"])
-    messages.success(request, "Your review was updated.")
-    return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
+        return redirect(_reviews_url(slug))
+    return _review_write_page(request, saloon, review)
 
 
 @login_required
@@ -1660,13 +1722,13 @@ def public_saloon_delete_review(request, slug, review_id):
 
     if review.reviewer_name != request.user.username:
         messages.error(request, "You can only delete your own review.")
-        return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
+        return redirect(_reviews_url(slug))
 
     if request.method == "POST":
         review.delete()
         messages.success(request, "Your review was deleted.")
 
-    return redirect(f"{reverse('public_saloon', kwargs={'slug': slug})}#about")
+    return redirect(_reviews_url(slug))
 
 
 def public_gallery_detail(request, slug, post_id):

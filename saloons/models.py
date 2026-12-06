@@ -322,6 +322,13 @@ class SaloonReview(models.Model):
     reviewer_name = models.CharField(max_length=120)
     rating = models.PositiveSmallIntegerField()
     review_text = models.TextField()
+    # Optional 1–5 scores for each area (blank = not rated). See saloons.review_aspects.
+    cleanliness = models.PositiveSmallIntegerField(null=True, blank=True)
+    staff = models.PositiveSmallIntegerField(null=True, blank=True)
+    service_quality = models.PositiveSmallIntegerField(null=True, blank=True)
+    value = models.PositiveSmallIntegerField(null=True, blank=True)
+    ambience = models.PositiveSmallIntegerField(null=True, blank=True)
+    waiting_time = models.PositiveSmallIntegerField(null=True, blank=True)
     is_visible = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

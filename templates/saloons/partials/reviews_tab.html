@@ -1,0 +1,190 @@
+{# Reviews & Ratings tab on the public salon page #}
+<style>
+  .rr{--rr-gold:#b8893f;--rr-ink:#1f1a15;--rr-muted:#7b6a54;--rr-line:#efe4d4}
+  .rr-card{border:1px solid var(--rr-line);border-radius:1.6rem;background:linear-gradient(180deg,#fffdfa,#fff9f2);box-shadow:0 18px 40px rgba(74,56,30,.07);padding:22px}
+  .rr-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px}
+  .rr{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .rr-title{margin:0;font-family:Bauserif,Georgia,serif;font-weight:400;font-size:clamp(28px,4.6vw,38px);line-height:1.1;letter-spacing:.005em;color:var(--rr-ink)}
+  .rr-title .amp{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:#b8893f;padding:0 .05em}
+  .rr-sub{margin:6px 0 0;color:var(--rr-muted);font-size:14.5px;letter-spacing:.01em}
+  .rr-write{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;background:linear-gradient(135deg,#d2a659,#a8792f);color:#fff;font-weight:700;font-size:15.5px;box-shadow:0 14px 28px rgba(168,121,47,.3);transition:transform .2s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .rr-write:hover{transform:translateY(-1px);box-shadow:0 18px 34px rgba(168,121,47,.36)}
+  .rr-top{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:center;margin-top:22px;padding-top:22px;border-top:1px solid var(--rr-line)}
+  .rr-score{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 16px;border-radius:1.4rem;background:radial-gradient(circle at 50% 30%,#fffaf1,#f8ecd9);border:1px solid #f0e0c4;box-shadow:inset 0 1px 0 #fff,0 12px 26px rgba(120,84,30,.08)}
+  .rr-score .num{font-size:54px;font-weight:700;letter-spacing:-.035em;line-height:1;color:var(--rr-ink)}
+  .rr-score .num small{font-size:18px;letter-spacing:0;font-weight:500;color:var(--rr-muted);margin-left:3px}
+  .rr-avgstars{position:relative;display:inline-block;margin-top:10px;font-size:19px;letter-spacing:3px;line-height:1}
+  .rr-avgstars .bg{color:#e6dac6}
+  .rr-avgstars .fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#d9a441}
+  .rr-score p{margin:8px 0 0;font-size:13px;color:var(--rr-muted);letter-spacing:.02em}
+  .rr-rings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .rr-ring{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+  .rr-dial{--p:0;position:relative;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#efe8de 0);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 14px rgba(74,56,30,.08))}
+  .rr-dial:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fffdf9}
+  .rr-dial > *{position:relative}
+  .rr-dial .in{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .rr-dial .in i{color:var(--c);font-size:18px}
+  .rr-dial .in b{font-size:17px;font-weight:600;color:var(--rr-ink);letter-spacing:-.01em}
+  .rr-ring .lbl{margin-top:10px;font-size:13.5px;font-weight:500;line-height:1.3;color:#4a4036}
+  .rr-ring .note{display:block;font-size:11px;color:var(--rr-muted);margin-top:2px}
+  .rr-tip{position:relative;display:inline-flex;margin-left:3px;color:#12a594;cursor:help}
+  .rr-tip .bub{position:absolute;right:-8px;top:24px;z-index:5;width:230px;padding:12px 14px;border-radius:14px;background:#f2fbf9;border:1px solid #c9ece6;box-shadow:0 14px 30px rgba(18,165,148,.14);color:#2d4a46;font-size:12.5px;text-align:left;line-height:1.45;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .2s ease,transform .2s ease}
+  .rr-tip:hover .bub,.rr-tip:focus .bub,.rr-tip:focus-within .bub{opacity:1;transform:none}
+  .rr-tip .bub strong{display:block;color:#1f3b37;margin-bottom:2px}
+  .rr-listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px}
+  .rr-listhead h3{margin:0;font-family:Bauserif,Georgia,serif;font-size:25px;font-weight:400;color:var(--rr-ink)}
+  .rr-listhead h3 span{font-weight:400;color:var(--rr-muted)}
+  .rr-sort{border:1px solid #e7dac8;border-radius:999px;background:#fff;padding:8px 34px 8px 14px;font-size:13.5px;color:#3d362d;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237b6a54' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
+  .rr-review{border:1px solid var(--rr-line);border-radius:1.35rem;background:#fff;padding:20px;box-shadow:0 12px 28px rgba(74,56,30,.05)}
+  .rr-review + .rr-review{margin-top:14px}
+  .rr-rhead{display:flex;align-items:flex-start;gap:14px}
+  .rr-av{position:relative;flex:none;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:600;overflow:hidden}
+  .rr-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .rr-who{flex:1;min-width:0}
+  .rr-who b{display:block;font-size:16px;font-weight:600;color:var(--rr-ink)}
+  .rr-who span{font-size:13px;color:var(--rr-muted)}
+  .rr-stars{display:flex;align-items:center;gap:3px;color:#d9a441;font-size:15px;white-space:nowrap}
+  .rr-stars .off{color:#e3d8c7}
+  .rr-stars b{margin-left:8px;color:var(--rr-ink);font-size:15px;font-weight:600}
+  .rr-text{margin:12px 0 0;color:#433a30;font-size:15px;line-height:1.75;white-space:pre-line}
+  .rr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .rr-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:13.5px;color:#3d362d;background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff)}
+  .rr-chip i{color:var(--c)}
+  .rr-chip b{font-weight:700}
+  .rr-menu{position:relative}
+  .rr-menu summary{list-style:none;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#8a7b66;-webkit-tap-highlight-color:transparent}
+  .rr-menu summary::-webkit-details-marker{display:none}
+  .rr-menu summary:hover{background:#f6efe5}
+  .rr-menu .pop{position:absolute;right:0;top:38px;z-index:6;min-width:150px;padding:6px;border-radius:14px;background:#fff;border:1px solid #eadfce;box-shadow:0 16px 32px rgba(74,56,30,.14)}
+  .rr-menu .pop a,.rr-menu .pop button{display:flex;width:100%;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:14px;color:#3d362d;text-align:left;background:none;border:0;cursor:pointer}
+  .rr-menu .pop a:hover,.rr-menu .pop button:hover{background:#f8f2e9}
+  .rr-menu .pop button{color:#b42318}
+  .rr-edited{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#b08746;margin-left:6px}
+  .rr-more{display:flex;justify-content:center;margin-top:18px}
+  .rr-more a{border:1px solid #e3d2b6;border-radius:999px;background:#fff;padding:10px 22px;font-size:14px;font-weight:600;color:#7a5a2e}
+  .rr-empty{border:1px dashed #d8c8af;border-radius:1.35rem;background:rgba(255,255,255,.7);padding:36px 20px;text-align:center;color:#8a7b66}
+  .rr-mine{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border-radius:14px;background:#fbf4e8;border:1px solid #efdfc3;font-size:14px;color:#6b4e26}
+  .rr-mine a{font-weight:700;color:#8a6a2e}
+  @media (max-width:900px){
+    .rr-top{grid-template-columns:1fr}
+    .rr-rings{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}
+  }
+  @media (max-width:640px){
+    .rr{padding:0 12px}
+    .rr-card{padding:18px 14px;border-radius:1.4rem}
+    .rr-head{flex-direction:column;align-items:stretch}
+    .rr-head .rr-write{display:none}
+    .rr-write-sm{display:flex!important;width:100%;margin-top:20px}
+    .rr-score{padding:18px 12px}.rr-score .num{font-size:48px}
+    .rr-dial{width:78px;height:78px}.rr-dial .in b{font-size:16px}
+    .rr-ring .lbl{font-size:13px}
+    .rr-tip .bub{right:-14px;width:210px}
+    .rr-review{padding:16px}
+    .rr-av{width:42px;height:42px;font-size:17px}
+    .rr-rhead{flex-wrap:wrap}
+    .rr-who b{font-size:15px}
+    .rr-stars{font-size:13px}.rr-stars b{font-size:15px;margin-left:5px}
+    .rr-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+    .rr-chip{flex-direction:column;gap:4px;padding:8px 2px;border-radius:12px;font-size:12px;justify-content:center}
+    .rr-chip .t{display:none}
+    .rr-listhead h3{font-size:21px}
+  }
+  .rr-write-sm{display:none}
+</style>
+
+<div class="rr">
+  <section class="rr-card">
+    <div class="rr-head">
+      <div>
+        <h2 class="rr-title">Reviews <span class="amp">&amp;</span> Ratings</h2>
+        <p class="rr-sub">Real experiences from customers.</p>
+      </div>
+      <a href="{{ write_review_url }}" class="rr-write"><i class="fa-solid fa-pen"></i>{% if my_review %}Edit your review{% else %}Write a review{% endif %}</a>
+    </div>
+
+    <div class="rr-top">
+      <div class="rr-score">
+        {% if review_summary.total %}
+          <div class="num">{{ review_summary.average }}<small>/5</small></div>
+          <div class="rr-avgstars" aria-hidden="true"><span class="bg">★★★★★</span><span class="fg" style="width:{{ review_summary.percent }}%">★★★★★</span></div>
+          <p>Based on {{ review_summary.total }} review{{ review_summary.total|pluralize }}</p>
+        {% else %}
+          <div class="num" style="font-size:40px">New</div>
+          <p>No reviews yet</p>
+        {% endif %}
+      </div>
+
+      <div class="rr-rings">
+        {% for a in review_summary.aspects %}
+          <div class="rr-ring" style="--c:{{ a.color }}">
+            <div class="rr-dial" style="--p:{{ a.percent|default:0 }}">
+              <div class="in"><i class="fa-solid {{ a.icon }}"></i><b>{% if a.percent is not None %}{{ a.percent }}%{% else %}–{% endif %}</b></div>
+            </div>
+            <div class="lbl">{{ a.label }}{% if a.note %}<span class="rr-tip" tabindex="0" aria-label="About waiting time"><i class="fa-solid fa-circle-info" style="font-size:12px"></i><span class="bub"><strong>Waiting Time</strong>A higher % means a shorter wait: less delay and better scheduling.</span></span><span class="note">({{ a.note }})</span>{% endif %}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <a href="{{ write_review_url }}" class="rr-write rr-write-sm"><i class="fa-solid fa-pen"></i>{% if my_review %}Edit your review{% else %}Write a review{% endif %}</a>
+    {% if my_review %}
+      <div class="rr-mine"><span><i class="fa-solid fa-circle-check" style="color:#b8893f"></i> You reviewed this salon ({{ my_review.rating }}/5).</span><a href="{{ write_review_url }}">Edit</a></div>
+    {% endif %}
+  </section>
+
+  <div class="rr-listhead">
+    <h3>Customer reviews <span>({{ review_summary.total }})</span></h3>
+    {% if review_summary.total > 1 %}
+      <form method="get" action="#reviews">
+        <select name="rsort" class="rr-sort" aria-label="Sort reviews" onchange="this.form.action=location.pathname+'?rsort='+this.value+'#reviews';location.href=this.form.action;">
+          {% for key, label in review_sorts %}<option value="{{ key }}"{% if key == review_sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </form>
+    {% endif %}
+  </div>
+
+  {% for review in review_cards %}
+    <article class="rr-review">
+      <div class="rr-rhead">
+        <div class="rr-av" style="background:{{ review.avatar_color }}">
+          {% if review.avatar_url %}<img src="{{ review.avatar_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+          {{ review.initial }}
+        </div>
+        <div class="rr-who">
+          <b>{{ review.display_name }}</b>
+          <span>{{ review.date_label }}{% if review.edited %}<span class="rr-edited">Edited</span>{% endif %}</span>
+        </div>
+        <div class="rr-stars" aria-label="{{ review.rating }} out of 5 stars">
+          {% for _ in review.stars %}<i class="fa-solid fa-star"></i>{% endfor %}{% for _ in review.empty_stars %}<i class="fa-regular fa-star off"></i>{% endfor %}
+          <b>{{ review.rating }}.0</b>
+        </div>
+        {% if review.can_edit %}
+          <details class="rr-menu">
+            <summary aria-label="Review options"><i class="fa-solid fa-ellipsis-vertical"></i></summary>
+            <div class="pop">
+              <a href="{% url 'public_saloon_edit_review' slug=saloon.slug review_id=review.id %}"><i class="fa-solid fa-pen"></i> Edit</a>
+              <form method="post" action="{% url 'public_saloon_delete_review' slug=saloon.slug review_id=review.id %}" onsubmit="return confirm('Delete your review?')">
+                {% csrf_token %}
+                <button type="submit"><i class="fa-solid fa-trash-can"></i> Delete</button>
+              </form>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+      <p class="rr-text">{{ review.review_text }}</p>
+      {% if review.aspects %}
+        <div class="rr-chips">
+          {% for a in review.aspects %}
+            <span class="rr-chip" style="--c:{{ a.color }}" title="{{ a.label }}: {{ a.score }}/5"><i class="fa-solid {{ a.icon }}"></i><span><span class="t">{{ a.short }} </span><b>{{ a.percent }}%</b></span></span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </article>
+  {% empty %}
+    <div class="rr-empty">No reviews yet. Be the first customer to share your experience.</div>
+  {% endfor %}
+
+  {% if review_more_limit %}
+    <div class="rr-more"><a href="?rsort={{ review_sort }}&rshow={{ review_more_limit }}#reviews">Show more reviews</a></div>
+  {% endif %}
+</div>

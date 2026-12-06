@@ -507,7 +507,14 @@
                 class="public-tab"
                 data-target="about"
               >
-                About &amp; Reviews
+                About
+              </button>
+              <button
+                type="button"
+                class="public-tab"
+                data-target="reviews"
+              >
+                Reviews
               </button>
             </div>
           </div>
@@ -644,135 +651,16 @@
         </div>
 
         <div id="public-tab-about" class="public-tab-panel hidden">
-          <div class="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <section class="rounded-[1.5rem] border border-[#eadfce] bg-white p-6 shadow-[0_16px_34px_rgba(74,56,30,0.06)]">
-              <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#b08746]">About</p>
-              <div class="mt-4 space-y-4 text-[15px] leading-8 text-[#564a3d]">
-                <p class="whitespace-pre-line">{{ profile.about|default:"This salon has not added an about section yet." }}</p>
-              </div>
-            </section>
+          <section class="rounded-[1.5rem] border border-[#eadfce] bg-white p-6 shadow-[0_16px_34px_rgba(74,56,30,0.06)]">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#b08746]">About</p>
+            <div class="mt-4 space-y-4 text-[15px] leading-8 text-[#564a3d]">
+              <p class="whitespace-pre-line">{{ profile.about|default:"This salon has not added an about section yet." }}</p>
+            </div>
+          </section>
+        </div>
 
-            <section class="rounded-[1.5rem] border border-[#eadfce] bg-white p-6 shadow-[0_16px_34px_rgba(74,56,30,0.06)]">
-              <div class="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#b08746]">Reviews</p>
-                  <div class="mt-3 flex items-end gap-3">
-                    <span class="text-4xl font-semibold tracking-[-0.04em] text-[#1f1a15]">
-                      {% if review_summary.total %}{{ review_summary.average }}{% else %}New{% endif %}
-                    </span>
-                    <span class="pb-1 text-sm text-[#7b6a54]">{{ review_summary.total }} reviews</span>
-                  </div>
-                </div>
-                <div class="inline-flex items-center gap-2 rounded-full bg-[#fbf3e6] px-4 py-2 text-sm font-medium text-[#7b642f]">
-                  <i class="fa-solid fa-star text-[12px]"></i>
-                  Customer rating
-                </div>
-              </div>
-
-              <form
-                method="post"
-                action="{% url 'public_saloon_add_review' slug=saloon.slug %}"
-                class="mt-6 space-y-4"
-                id="reviewForm"
-                data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
-                data-login-url="{% url 'account_login' %}?next={{ request.path|urlencode }}#about"
-              >
-                {% csrf_token %}
-                <div>
-                  <p class="mb-2 text-sm font-medium text-[#5a4d40]">Your rating</p>
-                  <input type="hidden" name="rating" id="reviewRatingInput" required>
-                  <div class="flex items-center gap-2" id="reviewStarPicker">
-                    <button type="button" class="review-star-button text-[#d8cfc1] transition hover:scale-110" data-value="1" aria-label="1 star"><i class="fa-solid fa-star text-xl"></i></button>
-                    <button type="button" class="review-star-button text-[#d8cfc1] transition hover:scale-110" data-value="2" aria-label="2 stars"><i class="fa-solid fa-star text-xl"></i></button>
-                    <button type="button" class="review-star-button text-[#d8cfc1] transition hover:scale-110" data-value="3" aria-label="3 stars"><i class="fa-solid fa-star text-xl"></i></button>
-                    <button type="button" class="review-star-button text-[#d8cfc1] transition hover:scale-110" data-value="4" aria-label="4 stars"><i class="fa-solid fa-star text-xl"></i></button>
-                    <button type="button" class="review-star-button text-[#d8cfc1] transition hover:scale-110" data-value="5" aria-label="5 stars"><i class="fa-solid fa-star text-xl"></i></button>
-                  </div>
-                </div>
-
-                <textarea
-                  name="review_text"
-                  rows="4"
-                  id="reviewTextInput"
-                  class="w-full rounded-xl border border-[#e7dac8] bg-[#fffdf9] px-4 py-3 text-sm text-[#1f1a15] outline-none transition focus:border-[#c79c54]"
-                  placeholder="Share your experience with this salon"
-                  required
-                ></textarea>
-
-                <button
-                  type="submit"
-                  class="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#b89247] px-5 text-sm font-semibold text-white transition hover:bg-[#a57f39]"
-                >
-                  Submit Review
-                </button>
-              </form>
-            </section>
-          </div>
-
-          <div class="mt-5 space-y-4">
-            {% for review in review_cards %}
-              <article class="rounded-[1.35rem] border border-[#eadfce] bg-white p-5 shadow-[0_14px_30px_rgba(74,56,30,0.05)]">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-start gap-3">
-                    <div class="h-11 w-11 overflow-hidden rounded-full border border-[#e7dac8] bg-[#f3ece4]">
-                      {% if review.avatar_url %}
-                        <img src="{{ review.avatar_url }}" alt="{{ review.display_name }}" class="h-full w-full object-cover">
-                      {% else %}
-                        <div class="flex h-full w-full items-center justify-center text-xs font-semibold text-[#7a6238]">
-                          {{ review.initial }}
-                        </div>
-                      {% endif %}
-                    </div>
-                    <div>
-                      <p class="text-sm font-semibold text-[#1f1a15]">{{ review.display_name }}</p>
-                      <p class="mt-1 text-xs text-[#8a7b66]">{{ review.date_label }}</p>
-                    </div>
-                  </div>
-                  <div class="inline-flex items-center gap-1 rounded-full bg-[#fff4de] px-2.5 py-1 text-xs font-semibold text-[#8a6a38]">
-                    <i class="fa-solid fa-star text-[10px]"></i>
-                    {{ review.rating }}
-                  </div>
-                </div>
-
-                {% if review.edited %}
-                  <p class="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#b08746]">Edited</p>
-                {% endif %}
-
-                <p class="mt-3 whitespace-pre-line text-sm leading-7 text-[#575757]">{{ review.review_text }}</p>
-
-                {% if user.is_authenticated and review.can_edit %}
-                  <div class="mt-4 flex items-center gap-4">
-                    <button type="button" class="review-edit-toggle text-xs font-semibold text-[#8a6a38]" data-review-edit-toggle="{{ review.id }}">Edit</button>
-                    <form method="post" action="{% url 'public_saloon_delete_review' slug=saloon.slug review_id=review.id %}">
-                      {% csrf_token %}
-                      <button type="submit" class="text-xs font-semibold text-red-600">Delete</button>
-                    </form>
-                  </div>
-
-                  <form method="post" action="{% url 'public_saloon_edit_review' slug=saloon.slug review_id=review.id %}" class="mt-4 hidden space-y-3" id="review-edit-{{ review.id }}">
-                    {% csrf_token %}
-                    <input type="hidden" name="rating" id="reviewEditRatingInput-{{ review.id }}" value="{{ review.rating }}" required>
-                    <div class="flex items-center gap-2">
-                      <button type="button" class="review-edit-star text-[#c5a24b]" data-target="{{ review.id }}" data-value="1"><i class="fa-solid fa-star text-lg"></i></button>
-                      <button type="button" class="review-edit-star text-[#c5a24b]" data-target="{{ review.id }}" data-value="2"><i class="fa-solid fa-star text-lg"></i></button>
-                      <button type="button" class="review-edit-star text-[#c5a24b]" data-target="{{ review.id }}" data-value="3"><i class="fa-solid fa-star text-lg"></i></button>
-                      <button type="button" class="review-edit-star text-[#c5a24b]" data-target="{{ review.id }}" data-value="4"><i class="fa-solid fa-star text-lg"></i></button>
-                      <button type="button" class="review-edit-star text-[#c5a24b]" data-target="{{ review.id }}" data-value="5"><i class="fa-solid fa-star text-lg"></i></button>
-                    </div>
-                    <textarea name="review_text" rows="3" class="w-full rounded-xl border border-[#e7dac8] bg-[#fffdf9] px-4 py-3 text-sm text-[#1f1a15]" required>{{ review.review_text }}</textarea>
-                    <div class="flex items-center gap-3">
-                      <button type="submit" class="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#b89247] px-4 text-sm font-semibold text-white">Save</button>
-                      <button type="button" class="review-edit-toggle text-sm font-semibold text-[#6a6a6a]" data-review-edit-toggle="{{ review.id }}">Cancel</button>
-                    </div>
-                  </form>
-                {% endif %}
-              </article>
-            {% empty %}
-              <div class="rounded-[1.35rem] border border-dashed border-[#d8c8af] bg-white/70 px-6 py-10 text-center text-[#8a7b66]">
-                No reviews yet. Be the first customer to share feedback.
-              </div>
-            {% endfor %}
-          </div>
+        <div id="public-tab-reviews" class="public-tab-panel hidden">
+          {% include "saloons/partials/reviews_tab.html" %}
         </div>
       </div>
     </div>
@@ -906,7 +794,7 @@
         </button>
       </div>
       <div class="mt-5 flex gap-3">
-        <a id="reviewLoginPromptAction" href="{% provider_login_url 'google' next=request.path %}" data-review-href="{% provider_login_url 'google' next=request.path|add:'#about' %}" data-save-href="{% provider_login_url 'google' next=request.path %}" class="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[0.95rem] bg-[#b89247] px-5 text-sm font-semibold text-white transition hover:bg-[#a88038]">
+        <a id="reviewLoginPromptAction" href="{% provider_login_url 'google' next=request.path %}" data-review-href="{% provider_login_url 'google' next=write_review_url %}" data-save-href="{% provider_login_url 'google' next=request.path %}" class="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[0.95rem] bg-[#b89247] px-5 text-sm font-semibold text-white transition hover:bg-[#a88038]">
           <i class="fa-brands fa-google"></i>
           Continue with Google
         </a>
@@ -947,55 +835,6 @@
   })();
 
   (function () {
-    function setupReviewForm() {
-      const ratingInput = document.getElementById("reviewRatingInput");
-      const starButtons = Array.from(document.querySelectorAll(".review-star-button"));
-      const reviewForm = document.getElementById("reviewForm");
-      const reviewTextInput = document.getElementById("reviewTextInput");
-
-      if (!reviewForm) return;
-
-      const isAuthenticated = reviewForm.dataset.authenticated === "true";
-
-      function paintStars(value) {
-        starButtons.forEach((button, index) => {
-          const active = index < value;
-          button.classList.toggle("text-[#c5a24b]", active);
-          button.classList.toggle("text-[#d8cfc1]", !active);
-        });
-      }
-
-      starButtons.forEach((button) => {
-        button.addEventListener("click", function () {
-          if (!isAuthenticated) {
-            openLoginPrompt();
-            return;
-          }
-          const value = parseInt(button.getAttribute("data-value"), 10) || 0;
-          ratingInput.value = value;
-          paintStars(value);
-        });
-      });
-
-      if (!isAuthenticated && reviewTextInput) {
-        reviewTextInput.addEventListener("focus", function (event) {
-          event.target.blur();
-          openLoginPrompt();
-        });
-
-        reviewTextInput.addEventListener("click", function () {
-          openLoginPrompt();
-        });
-      }
-
-      if (!isAuthenticated) {
-        reviewForm.addEventListener("submit", function (event) {
-          event.preventDefault();
-          openLoginPrompt();
-        });
-      }
-    }
-
     const loginPrompt = document.getElementById("reviewLoginPrompt");
     const loginPromptClose = document.getElementById("reviewLoginPromptClose");
     const loginPromptCancel = document.getElementById("reviewLoginPromptCancel");
@@ -1007,7 +846,7 @@
       review: {
         title: "Log in to add a review",
         text: "Log in with Google to rate this salon and share your review.",
-        next: "{{ request.path|escapejs }}#about"
+        next: "{{ write_review_url|escapejs }}"
       },
       save: {
         title: "Log in to save this salon",
@@ -1048,40 +887,16 @@
       });
     }
 
-    document.querySelectorAll("[data-review-edit-toggle]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        var target = button.getAttribute("data-review-edit-toggle");
-        var form = document.getElementById("review-edit-" + target);
-        if (form) form.classList.toggle("hidden");
+    // Logged-out visitors: "Write a review" opens the login prompt instead of leaving the page.
+    {% if not user.is_authenticated %}
+    document.querySelectorAll(".rr-write").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        if (!window.openLoginPrompt) return;
+        event.preventDefault();
+        window.openLoginPrompt("review");
       });
     });
-
-    function paintEditStars(target, value) {
-      document.querySelectorAll('.review-edit-star[data-target="' + target + '"]').forEach(function (button, index) {
-        var active = index < value;
-        button.classList.toggle("text-[#c5a24b]", active);
-        button.classList.toggle("text-[#d8cfc1]", !active);
-      });
-    }
-
-    document.querySelectorAll(".review-edit-star").forEach(function (button) {
-      var target = button.getAttribute("data-target");
-      var value = parseInt(button.getAttribute("data-value"), 10) || 0;
-      button.addEventListener("click", function () {
-        var input = document.getElementById("reviewEditRatingInput-" + target);
-        if (!input) return;
-        input.value = value;
-        paintEditStars(target, value);
-      });
-    });
-
-    document.querySelectorAll('input[id^="reviewEditRatingInput-"]').forEach(function (input) {
-      var target = input.id.replace("reviewEditRatingInput-", "");
-      var value = parseInt(input.value, 10) || 0;
-      paintEditStars(target, value);
-    });
-
-    setupReviewForm();
+    {% endif %}
   })();
 
   (function () {
@@ -1214,7 +1029,8 @@
     const panels = {
       services: document.getElementById("public-tab-services"),
       gallery: document.getElementById("public-tab-gallery"),
-      about: document.getElementById("public-tab-about")
+      about: document.getElementById("public-tab-about"),
+      reviews: document.getElementById("public-tab-reviews")
     };
 
     function activateTab(target) {

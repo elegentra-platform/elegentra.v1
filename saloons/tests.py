@@ -583,6 +583,66 @@ class PublicReviewTests(TestCase):
         self.assertEqual(SaloonMapClick.objects.filter(saloon=self.saloon).count(), 1)
 
 
+class ReviewRatingsDesignTests(PublicReviewTests):
+    """Reviews tab (rings + chips) and the full-page Write a Review flow."""
+
+    def _write_url(self):
+        return reverse("public_saloon_add_review", kwargs={"slug": self.saloon.slug})
+
+    def test_write_page_needs_login_then_renders(self):
+        response = self.client.get(self._write_url())
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response.url)
+        self.client.force_login(self.customer)
+        response = self.client.get(self._write_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "saloons/review_write.html")
+        self.assertContains(response, "Write a review")
+        self.assertContains(response, "Waiting Time")
+
+    def test_submit_with_area_scores_and_summary_percentages(self):
+        self.client.force_login(self.customer)
+        response = self.client.post(self._write_url(), {
+            "rating": "4", "review_text": "Clean and friendly", "cleanliness": "5", "staff": "4",
+            "waiting_time": "", "value": "9",
+        })
+        self.assertRedirects(response, reverse("public_saloon", kwargs={"slug": self.saloon.slug}) + "#reviews",
+                             fetch_redirect_response=False)
+        review = SaloonReview.objects.get(saloon=self.saloon)
+        self.assertEqual((review.rating, review.cleanliness, review.staff), (4, 5, 4))
+        self.assertIsNone(review.waiting_time)
+        self.assertIsNone(review.value)  # out-of-range scores are ignored
+
+        page = self.client.get(reverse("public_saloon", kwargs={"slug": self.saloon.slug}))
+        aspects = {a["key"]: a["percent"] for a in page.context["review_summary"]["aspects"]}
+        self.assertEqual(aspects["cleanliness"], 100)
+        self.assertEqual(aspects["staff"], 80)
+        self.assertIsNone(aspects["ambience"])
+        self.assertContains(page, 'id="public-tab-reviews"')
+        self.assertContains(page, "Reviews &amp; Ratings")
+        self.assertContains(page, "Edit your review")
+
+    def test_overall_rating_required(self):
+        self.client.force_login(self.customer)
+        response = self.client.post(self._write_url(), {"rating": "", "review_text": "Hmm"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(SaloonReview.objects.exists())
+
+    def test_writing_again_updates_the_same_review(self):
+        self.client.force_login(self.customer)
+        self.client.post(self._write_url(), {"rating": "3", "review_text": "Okay"})
+        self.client.post(self._write_url(), {"rating": "5", "review_text": "Better now", "ambience": "5"})
+        self.assertEqual(SaloonReview.objects.filter(saloon=self.saloon).count(), 1)
+        review = SaloonReview.objects.get(saloon=self.saloon)
+        self.assertEqual((review.rating, review.ambience, review.review_text), (5, 5, "Better now"))
+
+    def test_sorting_lowest_first(self):
+        SaloonReview.objects.create(saloon=self.saloon, reviewer_name="a", rating=5, review_text="Top")
+        SaloonReview.objects.create(saloon=self.saloon, reviewer_name="b", rating=2, review_text="Meh")
+        page = self.client.get(reverse("public_saloon", kwargs={"slug": self.saloon.slug}) + "?rsort=lowest")
+        self.assertEqual([c["rating"] for c in page.context["review_cards"]], [2, 5])
+
+
 class DashboardMetricsCutoffTests(TestCase):
     """Analytics shown up to a cut-off date must ignore every later event."""
 

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}{{ seo.title }}{% endblock %}
+{% block extra_head %}
+<style>
+  .wr{max-width:1100px;margin:14px auto 0;--ink:#1f1a15;--muted:#7b6a54;--line:#efe4d4;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wr-back{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);padding:4px 2px;-webkit-tap-highlight-color:transparent}
+  .wr-back:hover{color:var(--ink)}
+  .wr-eyebrow{margin:10px 0 0;font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#b08746}
+  .wr-title{margin:4px 0 16px;font-family:Bauserif,Georgia,serif;font-weight:400;font-size:clamp(30px,4.6vw,42px);line-height:1.08;color:var(--ink)}
+  .wr-card{border:1px solid var(--line);border-radius:1.5rem;background:linear-gradient(180deg,#fffdfa,#fff8f0);box-shadow:0 14px 32px rgba(74,56,30,.06)}
+  .wr-grid{display:grid;grid-template-columns:290px 1fr;gap:20px;align-items:start}
+  .wr-salon{position:sticky;top:90px;padding:12px}
+  .wr-salon .ph{width:100%;aspect-ratio:16/10;border-radius:1rem;overflow:hidden;background:#efe4d4 center/cover no-repeat}
+  .wr-salon .info{padding:12px 6px 4px}
+  .wr-salon h2{margin:0;font-family:Bauserif,Georgia,serif;font-size:23px;font-weight:400;line-height:1.2;color:var(--ink)}
+  .wr-salon p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .wr-salon .note{display:flex;gap:9px;margin:14px 6px 4px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:#6f665b}
+  .wr-main{padding:6px 24px 22px}
+  .wr-sec{padding:18px 0;border-bottom:1px solid var(--line)}
+  .wr-sec h3{margin:0;font-size:15px;font-weight:600;color:var(--ink)}
+  .wr-sec h3 small{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:6px}
+  .wr-overall{display:flex;align-items:center;gap:22px}
+  .wr-overall .lab{flex:1}
+  .wr-big{font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--ink);min-width:110px;text-align:right}
+  .wr-big small{font-size:16px;letter-spacing:0;font-weight:500;color:var(--muted);margin-left:4px}
+  .wr-stars{display:flex;gap:6px}
+  .wr-star{font-size:34px;line-height:1;color:#e1d4bf;background:none;border:0;padding:2px;cursor:pointer;transition:transform .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent}
+  .wr-star.on{color:#e0a73a;text-shadow:0 4px 10px rgba(224,167,58,.3)}
+  .wr-star:hover{transform:scale(1.12)}
+  .wr-star:focus{outline:none}.wr-star:focus-visible{outline:2px solid #c79c54;border-radius:8px}
+  .wr-hint{font-size:13px;font-weight:600;color:#8a6a2e;min-height:17px;margin-top:4px;text-align:center}
+  .wr-aspects{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+  .wr-asp{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;padding:4px;border-radius:18px;font:inherit;-webkit-tap-highlight-color:transparent}
+  .wr-asp:focus{outline:none}.wr-asp:focus-visible{box-shadow:0 0 0 2px rgba(199,156,84,.5)}
+  .wr-dial{--p:0;position:relative;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#ece5da 0);display:flex;align-items:center;justify-content:center;transition:transform .2s ease;filter:drop-shadow(0 6px 12px rgba(74,56,30,.08))}
+  .wr-asp:hover .wr-dial{transform:translateY(-2px)}
+  .wr-dial:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fffdf9}
+  .wr-dial .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .wr-dial .in i{font-size:19px;color:var(--c)}
+  .wr-dial .in b{font-size:16px;font-weight:600;color:var(--ink)}.wr-dial .in b small{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .wr-asp .nm{font-size:13px;font-weight:500;line-height:1.3;color:#4a4036;text-align:center}
+  .wr-text{position:relative;margin-top:18px}
+  .wr-text textarea{width:100%;min-height:110px;resize:vertical;border:1px solid #e3d6c2;border-radius:1.1rem;background:#fff;padding:14px 18px 30px;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);outline:none;transition:border-color .2s ease,box-shadow .2s ease}
+  .wr-text textarea:focus{border-color:#c79c54;box-shadow:0 0 0 3px rgba(199,156,84,.15)}
+  .wr-count{position:absolute;right:16px;bottom:10px;font-size:12px;color:var(--muted)}
+  .wr-foot{display:flex;justify-content:flex-end;margin-top:16px}
+  .wr-note-sm{display:none}
+  .wr-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 36px;border:0;border-radius:999px;background:linear-gradient(135deg,#d9ad5e,#ad7f33);color:#fff;font:inherit;font-size:15.5px;font-weight:600;letter-spacing:.01em;cursor:pointer;box-shadow:0 14px 28px rgba(168,121,47,.28);transition:transform .2s ease,box-shadow .2s ease}
+  .wr-submit:hover{transform:translateY(-1px);box-shadow:0 18px 34px rgba(168,121,47,.34)}
+  /* rating sheet */
+  .wr-sheet-bg{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;position:fixed;inset:0;z-index:90;background:rgba(40,30,18,.38);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .wr-sheet-bg.open{opacity:1;pointer-events:auto}
+  .wr-sheet{position:relative;width:100%;max-width:560px;border-radius:1.6rem;padding:26px 28px 24px;background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--c) 7%,#fff));box-shadow:0 30px 70px rgba(30,20,10,.25);transform:translateY(16px) scale(.98);transition:transform .25s ease}
+  .wr-sheet-bg.open .wr-sheet{transform:none}
+  .wr-sheet .x{position:absolute;right:16px;top:14px;width:38px;height:38px;border-radius:50%;border:0;background:none;font-size:20px;color:#3d362d;cursor:pointer}
+  .wr-sheet .top{display:flex;gap:16px;align-items:center}
+  .wr-sheet .ic{flex:none;width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+  .wr-sheet h3{margin:0;font-size:24px;font-weight:700;color:var(--ink)}
+  .wr-sheet .q{margin:3px 0 0;color:#5f564b;font-size:15px}
+  .wr-sheet .val{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px 0 18px}
+  .wr-sheet .val b{font-size:46px;color:var(--ink);letter-spacing:-.03em}.wr-sheet .val b small{font-size:26px;font-weight:500;margin-left:4px}
+  .wr-sheet .pill{padding:6px 16px;border-radius:999px;font-weight:700;font-size:16px;color:color-mix(in srgb,var(--c) 75%,#000);background:color-mix(in srgb,var(--c) 15%,#fff)}
+  .wr-range{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--c) var(--fill,0%),#ece6ee var(--fill,0%));outline:none}
+  .wr-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:6px solid color-mix(in srgb,var(--c) 45%,#fff);box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer}
+  .wr-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:6px solid color-mix(in srgb,var(--c) 45%,#fff);box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer}
+  .wr-ticks{display:grid;grid-template-columns:repeat(6,1fr);margin-top:10px;font-size:12.5px;color:#5f564b;text-align:center}
+  .wr-ticks span:first-child{text-align:left}.wr-ticks span:last-child{text-align:right}
+  .wr-ticks b{display:block;font-size:14px;color:var(--ink)}
+  .wr-set{display:flex;width:100%;max-width:280px;margin:22px auto 0;align-items:center;justify-content:center;gap:10px;min-height:50px;border:0;border-radius:999px;background:var(--c);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 12px 24px color-mix(in srgb,var(--c) 35%,transparent)}
+  .wr-clear{display:block;margin:10px auto 0;background:none;border:0;color:#8a7b66;font-size:13.5px;cursor:pointer;text-decoration:underline}
+  .wr-sheet h3{font-family:Bauserif,Georgia,serif;font-weight:400;font-size:26px}
+  @media (max-width:900px){
+    .wr-grid{grid-template-columns:1fr;gap:12px}
+    .wr-salon{position:static;display:flex;align-items:center;gap:12px;padding:10px}
+    .wr-salon .ph{flex:none;width:96px;height:68px;aspect-ratio:auto;border-radius:12px}
+    .wr-salon .info{padding:0}
+    .wr-salon h2{font-size:19px}.wr-salon p{font-size:13px}
+    .wr-salon .note{display:none}
+    .wr-note-sm{display:flex;gap:8px;margin-top:12px;font-size:12.5px;color:#6f665b}
+    .wr-main{padding:4px 14px 18px}
+    .wr-overall{flex-direction:column;gap:6px;text-align:center}
+    .wr-big{text-align:center;font-size:44px;min-width:0}
+    .wr-aspects{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .wr-asp{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--c) 5%,#fff);border:1px solid color-mix(in srgb,var(--c) 14%,#fff)}
+    .wr-dial{width:50px;height:50px}.wr-dial:before{inset:4px}
+    .wr-dial .in b{display:none}.wr-dial .in i{font-size:17px}
+    .wr-asp .side{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+    .wr-asp .side .sc{font-size:17px;font-weight:700;color:var(--ink)}.wr-asp .side .sc small{font-size:12px;font-weight:500;color:var(--muted)}
+    .wr-asp .nm{font-size:12.5px;text-align:left;color:#5f564b}
+    .wr-submit{width:100%}
+  }
+  @media (min-width:901px){.wr-asp .side .sc{display:none}}
+  @media (max-width:640px){
+    .wr{margin-top:6px}
+    .wr-star{font-size:34px}
+    .wr-sheet-bg{align-items:flex-end;padding:0}
+    .wr-sheet{max-width:none;border-radius:1.6rem 1.6rem 0 0;padding:16px 20px 26px;transform:translateY(100%)}
+    .wr-sheet:before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#d9d2c8;margin:0 auto 14px}
+    .wr-sheet h3{font-size:22px}.wr-sheet .ic{width:50px;height:50px}
+    .wr-ticks{font-size:11px}
+    .wr-set{max-width:none}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wr">
+  <a href="{{ back_url }}" class="wr-back"><i class="fa-solid fa-arrow-left"></i> Back to salon</a>
+  <p class="wr-eyebrow">Share your experience</p>
+  <h1 class="wr-title">{% if is_edit %}Edit your review{% else %}Write a review{% endif %}</h1>
+
+  <form method="post" id="reviewWriteForm" novalidate>
+    {% csrf_token %}
+    <div class="wr-grid">
+      <aside class="wr-card wr-salon">
+        <div class="ph"{% if banner_url %} style="background-image:url('{{ banner_url }}')"{% endif %}></div>
+        <div class="info">
+          <h2>{{ display_name }}</h2>
+          {% if location_label %}<p>{{ location_label }}</p>{% endif %}
+        </div>
+        <div class="note"><i class="fa-solid fa-shield-halved" style="color:#b8893f;margin-top:3px"></i><span>Your review is public and shown with your Google name.</span></div>
+      </aside>
+
+      <div class="wr-card wr-main">
+        <section class="wr-sec wr-overall">
+          <div class="lab"><h3>Overall rating<small>Required</small></h3></div>
+          <div>
+            <div class="wr-stars" role="radiogroup" aria-label="Overall rating">
+              {% for n in "12345" %}
+                <button type="button" class="wr-star{% if form.rating >= forloop.counter %} on{% endif %}" data-value="{{ forloop.counter }}" role="radio" aria-label="{{ forloop.counter }} star{{ forloop.counter|pluralize }}"><i class="fa-solid fa-star"></i></button>
+              {% endfor %}
+            </div>
+            <div class="wr-hint" id="wrOverallHint"></div>
+          </div>
+          <div class="wr-big" id="wrOverallNum">{% if form.rating %}{{ form.rating }}.0{% else %}–{% endif %}<small>/ 5</small></div>
+          <input type="hidden" name="rating" id="wrRating" value="{{ form.rating|default:'' }}">
+        </section>
+
+        <section class="wr-sec" style="border-bottom:0;padding-bottom:0" aria-label="Rate each area (optional)">
+          <h3>Rate the details<small>Optional · tap to rate</small></h3>
+          <div class="wr-aspects">
+            {% for a in aspects %}
+              <button type="button" class="wr-asp" style="--c:{{ a.color }}" data-key="{{ a.key }}" data-label="{{ a.label }}" data-question="{{ a.question }}" data-icon="{{ a.icon }}" data-color="{{ a.color }}">
+                <span class="wr-dial" style="--p:{% if a.score %}{% widthratio a.score 5 100 %}{% else %}0{% endif %}"><span class="in"><i class="fa-solid {{ a.icon }}"></i><b data-score-big>{% if a.score %}{{ a.score }}{% else %}–{% endif %}<small>/5</small></b></span></span>
+                <span class="side"><span class="sc" data-score-small>{% if a.score %}{{ a.score }}{% else %}–{% endif %}<small>/5</small></span><span class="nm">{{ a.label }}</span></span>
+              </button>
+              <input type="hidden" name="{{ a.key }}" id="wr-{{ a.key }}" value="{{ a.score|default:'' }}">
+            {% endfor %}
+          </div>
+        </section>
+
+        <div class="wr-text">
+          <textarea name="review_text" id="wrText" maxlength="{{ text_max }}" placeholder="What did you get done? How was the service, the staff and the place?" required>{{ form.review_text }}</textarea>
+          <span class="wr-count"><span id="wrCount">0</span> / {{ text_max }}</span>
+        </div>
+
+        <div class="wr-note-sm"><i class="fa-solid fa-shield-halved" style="color:#b8893f;margin-top:2px"></i> Your review is public and shown with your Google name.</div>
+        <div class="wr-foot">
+          <button type="submit" class="wr-submit"><i class="fa-regular fa-paper-plane"></i> {% if is_edit %}Update review{% else %}Submit review{% endif %}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="wr-sheet-bg" id="wrSheetBg" aria-hidden="true">
+  <div class="wr-sheet" role="dialog" aria-modal="true" aria-labelledby="wrSheetTitle">
+    <button type="button" class="x" id="wrSheetClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <div class="top">
+      <div class="ic"><i class="fa-solid" id="wrSheetIcon"></i></div>
+      <div><h3 id="wrSheetTitle"></h3><p class="q" id="wrSheetQ"></p></div>
+    </div>
+    <div class="val"><b><span id="wrSheetVal">0</span><small>/ 5</small></b><span class="pill" id="wrSheetPill">Not rated</span></div>
+    <input type="range" min="0" max="5" step="1" value="0" class="wr-range" id="wrRange" aria-label="Score">
+    <div class="wr-ticks"><span><b>0</b>Skip</span><span><b>1</b>Poor</span><span><b>2</b>Fair</span><span><b>3</b>Good</span><span><b>4</b>Very good</span><span><b>5</b>Excellent</span></div>
+    <button type="button" class="wr-set" id="wrSet"><i class="fa-solid fa-check"></i> <span id="wrSetLabel">Set rating</span></button>
+    <button type="button" class="wr-clear" id="wrClear">Clear this rating</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LABELS = ["Not rated", "Poor", "Fair", "Good", "Very good", "Excellent"];
+  var STAR_LABELS = ["", "Poor", "Fair", "Good", "Very good", "Loved it!"];
+  var ratingInput = document.getElementById("wrRating");
+  var stars = Array.prototype.slice.call(document.querySelectorAll(".wr-star"));
+  var num = document.getElementById("wrOverallNum");
+  var hint = document.getElementById("wrOverallHint");
+
+  function paint(v) {
+    stars.forEach(function (s, i) { s.classList.toggle("on", i < v); s.setAttribute("aria-checked", i + 1 === v ? "true" : "false"); });
+    num.innerHTML = (v ? v + ".0" : "–") + "<small>/ 5</small>";
+    hint.textContent = STAR_LABELS[v] || "";
+  }
+  stars.forEach(function (s) {
+    var v = parseInt(s.dataset.value, 10);
+    s.addEventListener("click", function () { ratingInput.value = v; paint(v); });
+    s.addEventListener("mouseenter", function () { paint(v); });
+    s.addEventListener("mouseleave", function () { paint(parseInt(ratingInput.value, 10) || 0); });
+  });
+  paint(parseInt(ratingInput.value, 10) || 0);
+
+  // text counter
+  var text = document.getElementById("wrText"), count = document.getElementById("wrCount");
+  function upd() { count.textContent = text.value.length; }
+  text.addEventListener("input", upd); upd();
+
+  // aspect sheet
+  var bg = document.getElementById("wrSheetBg"), sheet = bg.querySelector(".wr-sheet");
+  var range = document.getElementById("wrRange"), val = document.getElementById("wrSheetVal"), pill = document.getElementById("wrSheetPill");
+  var setLabel = document.getElementById("wrSetLabel");
+  var current = null;
+
+  function showVal(v) {
+    val.textContent = v; pill.textContent = LABELS[v];
+    range.style.setProperty("--fill", (v * 20) + "%");
+    setLabel.textContent = v ? "Set rating (" + v + "/5)" : "Skip this one";
+  }
+  function setAspect(btn, v) {
+    document.getElementById("wr-" + btn.dataset.key).value = v || "";
+    btn.querySelector(".wr-dial").style.setProperty("--p", v * 20);
+    var txt = (v || "–") + "<small>/5</small>";
+    btn.querySelector("[data-score-big]").innerHTML = txt;
+    btn.querySelector("[data-score-small]").innerHTML = txt;
+  }
+  function open(btn) {
+    current = btn;
+    sheet.style.setProperty("--c", btn.dataset.color);
+    document.getElementById("wrSheetIcon").className = "fa-solid " + btn.dataset.icon;
+    document.getElementById("wrSheetTitle").textContent = btn.dataset.label;
+    document.getElementById("wrSheetQ").textContent = btn.dataset.question;
+    var v = parseInt(document.getElementById("wr-" + btn.dataset.key).value, 10) || 0;
+    range.value = v || 4; showVal(parseInt(range.value, 10));
+    bg.classList.add("open"); bg.setAttribute("aria-hidden", "false");
+    range.focus();
+  }
+  function close() { bg.classList.remove("open"); bg.setAttribute("aria-hidden", "true"); if (current) current.focus(); current = null; }
+
+  document.querySelectorAll(".wr-asp").forEach(function (b) { b.addEventListener("click", function () { open(b); }); });
+  range.addEventListener("input", function () { showVal(parseInt(range.value, 10)); });
+  document.getElementById("wrSet").addEventListener("click", function () { if (current) setAspect(current, parseInt(range.value, 10)); close(); });
+  document.getElementById("wrClear").addEventListener("click", function () { if (current) setAspect(current, 0); close(); });
+  document.getElementById("wrSheetClose").addEventListener("click", close);
+  bg.addEventListener("click", function (e) { if (e.target === bg) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && bg.classList.contains("open")) close(); });
+
+  // light client-side check before sending
+  document.getElementById("reviewWriteForm").addEventListener("submit", function (e) {
+    if (!ratingInput.value) { e.preventDefault(); hint.textContent = "Tap a star to rate your visit"; hint.style.color = "#b42318"; stars[0].focus(); return; }
+    if (!text.value.trim()) { e.preventDefault(); text.focus(); text.placeholder = "Please write a few words about your visit"; }
+  });
+})();
+</script>
+{% endblock %}
