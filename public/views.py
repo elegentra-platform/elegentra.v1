@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
-from core.seo import build_absolute_url, build_seo_payload
+from core.seo import breadcrumb_ld, build_absolute_url, build_seo_payload, json_ld_list
 from public.models import FavoriteSaloon, UserNotification
 from plans.models import SaloonSubscription
 from plans.billing import live_subscription_q
@@ -783,13 +783,21 @@ def _place_seo(request, district_name, city_name, locality_name="", category_nam
             "@type": "Service",
             "name": category_name,
         }
+    crumbs = [
+        ("Elegentra", reverse("landing_home")),
+        (district_name, _district_place_url(district_name)),
+        (city_name, _city_place_url(district_name, city_name)),
+        (locality_name, _locality_place_url(district_name, city_name, locality_name)),
+    ]
+    if category_name:
+        crumbs.append((category_name, canonical_url))
 
     return build_seo_payload(
         request,
         title=title,
         description=description,
         canonical_url=canonical_url,
-        json_ld=json_ld,
+        json_ld=json_ld_list(json_ld, breadcrumb_ld(request, crumbs)),
     )
 
 
@@ -820,13 +828,19 @@ def _district_seo(request, district_name, category_name="", canonical_url=""):
     }
     if category_name:
         json_ld["mentions"] = {"@type": "Service", "name": category_name}
+    crumbs = [
+        ("Elegentra", reverse("landing_home")),
+        (district_name, _district_place_url(district_name)),
+    ]
+    if category_name:
+        crumbs.append((category_name, canonical_url))
 
     return build_seo_payload(
         request,
         title=title,
         description=description,
         canonical_url=canonical_url,
-        json_ld=json_ld,
+        json_ld=json_ld_list(json_ld, breadcrumb_ld(request, crumbs)),
     )
 
 
@@ -1591,6 +1605,75 @@ def legal_page(request, slug):
             ),
         },
     )
+
+def llms_txt(request):
+    """
+    Plain-text guide for AI assistants (ChatGPT, Gemini, Perplexity, Claude):
+    what Elegentra is and where the useful pages are. See https://llmstxt.org.
+    """
+    from plans.billing import FOUNDER_MONTHLY_AMOUNT, FOUNDER_PARTNER_LIMIT, STANDARD_MONTHLY_AMOUNT
+
+    def url(name, **kwargs):
+        return build_absolute_url(request, reverse(name, kwargs=kwargs or None))
+
+    salons = _approved_saloons_queryset()
+    district_counts = {}
+    for name in salons.exclude(profile__district__name__isnull=True).values_list("profile__district__name", flat=True):
+        if name:
+            district_counts[name] = district_counts.get(name, 0) + 1
+    categories = _public_categories()
+
+    lines = [
+        "# Elegentra",
+        "",
+        "> Elegentra is a beauty and wellness discovery platform in India. People find verified salons, spas, "
+        "barbers, nail studios and beauty professionals near them, compare real photos, services with prices, "
+        "opening hours and reviews, and contact the salon directly on WhatsApp or by phone. Browsing is free "
+        "for customers. Elegentra does not take bookings or payments for salon services.",
+        "",
+        "Key facts:",
+        "- Every salon is reviewed by the Elegentra team before it appears on the platform.",
+        "- Only signed-in customers can write reviews.",
+        "- Customers contact salons directly; there are no booking fees.",
+        f"- Salon owners list their business with a monthly subscription (₹{int(STANDARD_MONTHLY_AMOUNT)}/month; "
+        f"the first {FOUNDER_PARTNER_LIMIT} Founder Partner salons pay ₹{int(FOUNDER_MONTHLY_AMOUNT)}/month for life).",
+        f"- Approved salons listed right now: {salons.count()}.",
+        "",
+        "## Main pages",
+        f"- [Home]({url('landing_home')}): what Elegentra is and how it works",
+        f"- [Browse salons]({url('public_home')}): salons near you",
+        f"- [Search]({url('public_search')}): search salons by name, service or category",
+        f"- [For salon owners]({url('landing_partner')}): list a salon, Founder Partner offer",
+        f"- [Pricing]({url('partner_pricing')}): subscription plans for salons",
+        f"- [FAQ]({url('public_faq')}): common questions",
+        "",
+    ]
+    if categories:
+        lines.append("## Categories")
+        search_url = url("public_search")
+        for category in categories:
+            lines.append(f"- [{category['name']}]({search_url}?category={category['slug']})")
+        lines.append("")
+    if district_counts:
+        lines.append("## Areas with salons")
+        for name, count in sorted(district_counts.items()):
+            lines.append(f"- [Salons in {name}]({build_absolute_url(request, _district_place_url(name))}): {count} salon{'s' if count != 1 else ''}")
+        lines.append("")
+    lines += [
+        "## Policies and contact",
+        f"- [Terms & Conditions]({url('public_terms_and_conditions')})",
+        f"- [Privacy Policy]({url('public_privacy_policy')})",
+        f"- [Cancellation & Refund Policy]({url('public_cancellation_refund_policy')})",
+        f"- [Contact & Support]({url('public_contact_support')}): hello.elegentra@gmail.com",
+        "",
+        "## Optional",
+        f"- [Sitemap]({url('sitemap_xml')}): every public salon and area page",
+        "",
+    ]
+    response = HttpResponse(chr(10).join(lines), content_type="text/plain; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
+
 
 def robots_txt(request):
     sitemap_url = build_absolute_url(request, reverse("sitemap_xml"))

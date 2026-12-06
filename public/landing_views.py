@@ -4,6 +4,8 @@ New brand landing page and "Partner with us" page (preview).
 Separate from the current home page (public.views.home) and the current
 partner page (saloons.views.partner_home); neither is changed.
 """
+import json
+
 from django.shortcuts import render
 from django.urls import reverse
 
@@ -14,6 +16,7 @@ from plans.billing import (
     STANDARD_MONTHLY_AMOUNT,
     STANDARD_TRIAL_DAYS,
 )
+from core.seo import og_image_url, organization_ld, website_ld
 from plans.models import SaloonSubscription
 from services.models import MainCategory
 
@@ -88,6 +91,15 @@ def _canonical(request, url_name):
     return f"{build_public_root_url(request)}{reverse(url_name)}"
 
 
+def _brand_seo(request):
+    """Share image + Organization/WebSite structured data for the brand pages."""
+    blocks = [organization_ld(request), website_ld(request, reverse("public_search"))]
+    return {
+        "og_image": og_image_url(request),
+        "brand_json_ld": json.dumps(blocks, ensure_ascii=True),
+    }
+
+
 def landing_home(request):
     # A salon's own address (glowsalon.elegentra.com/) shows that salon, not the brand page.
     from saloons.utils import extract_saloon_slug_from_host
@@ -99,7 +111,7 @@ def landing_home(request):
         return public_saloon(request, host_slug)
 
     context ={**_common_context(), **_founder_context(), "faqs": CUSTOMER_FAQS, "categories": _categories(),
-               "canonical_url": _canonical(request, "landing_home")}
+               "canonical_url": _canonical(request, "landing_home"), **_brand_seo(request)}
     return render(request, "landing/home.html", context)
 
 
@@ -109,6 +121,7 @@ def landing_partner(request):
     context.update(founder)
     context["categories"] = _categories()
     context["canonical_url"] = _canonical(request, "landing_partner")
+    context.update(_brand_seo(request))
     context["checklist"] = [
         "Valid ID proof (Aadhaar or PAN)",
         "Salon front and inside photos",

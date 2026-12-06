@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.db.models import Exists, OuterRef
 from django.views.decorators.http import require_POST
 
-from core.seo import build_absolute_url, build_image_url, build_seo_payload, truncate_text
+from core.seo import breadcrumb_ld, build_absolute_url, build_image_url, build_seo_payload, json_ld_list, salon_schema_type, truncate_text
 from .firebase_auth import FirebaseVerificationError, firebase_phone_auth_enabled, verify_phone_id_token
 from core.image_processing import optimize_public_image_upload
 from public.models import FavoriteSaloon
@@ -336,9 +336,15 @@ def _saloon_json_ld(request, saloon, profile, display_name, map_url, review_summ
         "addressCountry": "IN",
     }
 
+    category_names = []
+    for service in services:
+        main = service.main_category if service.main_category_id else None
+        if main is None and service.category_id and service.category.main_category_id:
+            main = service.category.main_category
+        category_names.append(main.name if main else (service.category.name if service.category_id else service.name))
     data = {
         "@context": "https://schema.org",
-        "@type": "LocalBusiness",
+        "@type": salon_schema_type(category_names),
         "name": display_name,
         "url": build_absolute_url(request, reverse("public_saloon", kwargs={"slug": saloon.slug})),
         "description": truncate_text(profile.about if profile else ""),
@@ -415,8 +421,27 @@ def _saloon_seo(request, saloon, profile, display_name, review_summary, services
         canonical_url=build_absolute_url(request, reverse("public_saloon", kwargs={"slug": saloon.slug})),
         image_url=saloon.banner_image.url if saloon.banner_image else "",
         og_type="business.business",
-        json_ld=_saloon_json_ld(request, saloon, profile, display_name, map_url, review_summary, services),
+        json_ld=json_ld_list(
+            _saloon_json_ld(request, saloon, profile, display_name, map_url, review_summary, services),
+            _saloon_breadcrumbs(request, saloon, profile, display_name),
+        ),
     )
+
+
+def _saloon_breadcrumbs(request, saloon, profile, display_name):
+    """Elegentra › District › City › Area › Salon, so Google shows a readable trail instead of the URL."""
+    from public.views import _city_place_url, _district_place_url, _locality_place_url
+
+    district = profile.district.name if profile and profile.district_id else ""
+    city = profile.city if profile else ""
+    locality = profile.locality if profile else ""
+    return breadcrumb_ld(request, [
+        ("Elegentra", reverse("landing_home")),
+        (district, _district_place_url(district)),
+        (city, _city_place_url(district, city)),
+        (locality, _locality_place_url(district, city, locality)),
+        (display_name, reverse("public_saloon", kwargs={"slug": saloon.slug})),
+    ])
 
 
 def _build_review_cards(reviews, current_user=None):
@@ -1382,7 +1407,7 @@ def public_saloon(request, slug):
         is_active=True,
         is_visible=True,
         is_deleted=False,
-    ).select_related("category", "main_category")
+    ).select_related("category__main_category", "main_category")
     service_category_filters = []
     seen_category_keys = set()
     for service in services:

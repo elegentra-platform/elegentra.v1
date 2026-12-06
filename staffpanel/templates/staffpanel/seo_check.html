@@ -1,0 +1,67 @@
+{% extends "staffpanel/base.html" %}
+{% block content %}
+<style>
+  .sc-card{margin-top:16px;border:1px solid #d8e0ea;border-radius:12px;background:#fff;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .sc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  .sc-stat{border:1px solid #d8e0ea;border-radius:12px;background:#fff;padding:14px}
+  .sc-stat strong{display:block;font-size:24px;color:#0f172a}.sc-stat span{font-size:12.5px;color:#64748b}
+  .sc-row{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+  .sc-row:last-child{border-bottom:0}
+  @media (min-width:900px){.sc-row{grid-template-columns:1.2fr 90px 2fr 140px;align-items:center}}
+  .sc-score{display:inline-block;min-width:52px;text-align:center;border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px}
+  .sc-good{background:#dcfce7;color:#166534}.sc-ok{background:#fef3c7;color:#92400e}.sc-bad{background:#fee2e2;color:#991b1b}
+  .sc-miss{display:inline-block;margin:2px 4px 2px 0;border-radius:6px;background:#f1f5f9;color:#475569;padding:2px 8px;font-size:12px}
+  .sc-link{color:#9A7B47;font-size:13px}
+  .sc-btn{border:0;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;background:#0f172a;color:#fff}
+  .sc-tools a{display:inline-block;margin:4px 14px 4px 0;color:#9A7B47;font-size:13.5px}
+</style>
+
+<div class="flex flex-wrap items-baseline justify-between gap-2">
+  <h2 class="text-xl font-semibold">SEO Check</h2>
+  <p class="text-sm text-slate-500">How ready each live salon page is for Google and AI search. Weakest first.</p>
+</div>
+
+<div class="sc-stats">
+  <div class="sc-stat"><strong>{{ reports|length }}</strong><span>Live salons</span></div>
+  <div class="sc-stat"><strong>{{ average }}%</strong><span>Average score</span></div>
+  <div class="sc-stat"><strong>{{ needs_work }}</strong><span>Need work (under 80%)</span></div>
+</div>
+
+<div class="sc-card">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <strong>Site checks</strong>
+      <div class="sc-tools">
+        <a href="{{ site }}/sitemap.xml" target="_blank" rel="noopener">Sitemap</a>
+        <a href="{{ site }}/robots.txt" target="_blank" rel="noopener">robots.txt</a>
+        <a href="{{ site }}/llms.txt" target="_blank" rel="noopener">llms.txt (AI search)</a>
+        {% if indexnow_key %}<a href="{{ site }}/{{ indexnow_key }}.txt" target="_blank" rel="noopener">IndexNow key</a>{% endif %}
+        <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>
+        <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster Tools</a>
+        <a href="https://search.google.com/test/rich-results?url={{ site|urlencode }}%2F" target="_blank" rel="noopener">Rich results test (home)</a>
+      </div>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="indexnow">
+      <button class="sc-btn" type="submit"><i class="fa-solid fa-bolt mr-1"></i> Send all pages to Bing now</button>
+    </form>
+  </div>
+</div>
+
+<div class="sc-card">
+  {% for r in reports %}
+    <div class="sc-row">
+      <div>
+        <a href="{% url 'staffpanel:saloon_review' r.saloon.id %}" class="font-semibold" style="color:#0f172a">{{ r.saloon.name|default:"(no name)" }}</a>
+        <div style="font-size:12.5px;color:#64748b">{{ r.saloon.profile.locality|default:"" }}{% if r.saloon.profile.city %}, {{ r.saloon.profile.city }}{% endif %}{% if r.saloon.is_test_saloon %} · test salon{% endif %}</div>
+      </div>
+      <div><span class="sc-score {% if r.score >= 80 %}sc-good{% elif r.score >= 50 %}sc-ok{% else %}sc-bad{% endif %}">{{ r.score }}%</span></div>
+      <div>{% for m in r.missing %}<span class="sc-miss">{{ m }}</span>{% empty %}<span style="color:#166534;font-size:13px">All good</span>{% endfor %}</div>
+      <div>{% if r.url %}<a class="sc-link" href="https://search.google.com/test/rich-results?url={{ r.url|urlencode:'' }}" target="_blank" rel="noopener">Test in Google</a>{% endif %}</div>
+    </div>
+  {% empty %}
+    <p class="text-sm text-slate-500">No live salons yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -9,6 +9,7 @@
     <a href="{% url 'staffpanel:staff_management' %}" class="staff-nav-link {% if active_tab == 'staff_management' %}is-active{% endif %}"><i class="fa-solid fa-user-gear mr-2"></i> Staff Management</a>
     <a href="{% url 'staffpanel:subscription_management' %}" class="staff-nav-link {% if active_tab == 'subscription_management' %}is-active{% endif %}"><i class="fa-regular fa-credit-card mr-2"></i> Subscription Management</a>
     <a href="{% url 'staffpanel:reports' %}" class="staff-nav-link {% if active_tab == 'reports' %}is-active{% endif %}"><i class="fa-solid fa-chart-column mr-2"></i> Reports</a>
+    <a href="{% url 'staffpanel:seo_check' %}" class="staff-nav-link {% if active_tab == 'seo_check' %}is-active{% endif %}"><i class="fa-solid fa-magnifying-glass-chart mr-2"></i> SEO Check</a>
     <a href="{% url 'staffpanel:notifications' %}" class="staff-nav-link {% if active_tab == 'notifications' %}is-active{% endif %}"><i class="fa-regular fa-bell mr-2"></i> Notifications</a>
     <a href="{% url 'staffpanel:system_settings' %}" class="staff-nav-link {% if active_tab == 'system_settings' %}is-active{% endif %}"><i class="fa-solid fa-flask mr-2"></i> Test Salon Mode</a>
   {% endif %}

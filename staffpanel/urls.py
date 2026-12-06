@@ -36,6 +36,7 @@ urlpatterns = [
     path("admin-management/", views.admin_management, name="admin_management"),
     path("founder-program/", views.founder_program, name="founder_program"),
     path("referrals/", views.referrals_overview, name="referrals"),
+    path("seo/", views.seo_check, name="seo_check"),
     path("referrals/<int:referral_id>/paid/", views.referral_mark_paid, name="referral_mark_paid"),
     path("referrals/<int:referral_id>/cancel/", views.referral_cancel, name="referral_cancel"),
     path("plans/", views.plans, name="plans"),

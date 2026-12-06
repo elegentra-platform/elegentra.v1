@@ -2,6 +2,7 @@ from functools import wraps
 from datetime import datetime
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.contrib.auth import authenticate, get_user_model, login, logout
@@ -19,6 +20,7 @@ from saloons.models import GalleryPost, Saloon, SaloonRejectionReason
 from services.models import MainCategory, Service, ServiceCategory
 from plans.billing import FOUNDER_PARTNER_LIMIT, assign_subscription_trial_on_approval, founder_spots_left
 from plans.models import SaloonSubscription, SubscriptionPaymentHistory, SubscriptionWebhookEvent
+from core import indexnow
 from referrals.models import Referral, Referrer
 from .models import StaffPanelSetting, StaffProfile
 
@@ -567,6 +569,7 @@ def saloon_approve(request, saloon_id):
     saloon.save(update_fields=update_fields)
     if not was_approved:
         assign_subscription_trial_on_approval(saloon)
+        indexnow.submit_urls([indexnow.salon_url(saloon)])
     messages.success(request, "Test saloon approved." if saloon.is_test_saloon else "Saloon approved.")
     next_url = request.POST.get("next")
     if next_url:
@@ -583,9 +586,12 @@ def saloon_reject(request, saloon_id):
         messages.error(request, "Rejection reason is required.")
         return redirect("staffpanel:saloon_queue")
 
+    was_live = saloon.approval_status == Saloon.APPROVAL_APPROVED and saloon.is_active
     saloon.approval_status = Saloon.APPROVAL_REJECTED
     saloon.is_active = False
     saloon.save(update_fields=["approval_status", "is_active", "updated_at"])
+    if was_live:
+        indexnow.submit_urls([indexnow.salon_url(saloon)])  # tell search engines the page is gone
     SaloonRejectionReason.objects.create(
         saloon=saloon,
         field_key="approval_status",
@@ -1152,3 +1158,74 @@ def referral_cancel(request, referral_id):
         referral.save(update_fields=["status", "staff_note", "updated_at"])
         messages.success(request, "Referral cancelled.")
     return redirect("staffpanel:referrals")
+
+
+SEO_CHECKS = [
+    ("about", "Description (80+ characters)"),
+    ("banner", "Banner photo"),
+    ("logo", "Logo"),
+    ("gallery", "3+ gallery photos"),
+    ("services", "3+ services with prices"),
+    ("map", "Map location"),
+    ("hours", "Opening hours"),
+    ("area", "District, city and area"),
+    ("reviews", "At least 1 review"),
+]
+
+
+def _salon_seo_report(saloon):
+    profile = getattr(saloon, "profile", None)
+    passed = {
+        "about": bool(profile and len((profile.about or "").strip()) >= 80),
+        "banner": bool(saloon.banner_image),
+        "logo": bool(saloon.logo_image),
+        "gallery": saloon.seo_gallery_count >= 3,
+        "services": saloon.seo_service_count >= 3,
+        "map": bool(profile and profile.latitude is not None and profile.longitude is not None),
+        "hours": bool(profile and profile.opening_time and profile.closing_time),
+        "area": bool(profile and profile.district_id and profile.city and profile.locality),
+        "reviews": (saloon.review_count or 0) >= 1,
+    }
+    missing = [label for key, label in SEO_CHECKS if not passed[key]]
+    score = round(100 * (len(SEO_CHECKS) - len(missing)) / len(SEO_CHECKS))
+    return {"saloon": saloon, "score": score, "missing": missing, "url": indexnow.salon_url(saloon) if settings.SITE_URL else ""}
+
+
+@admin_required
+def seo_check(request):
+    from public.views import _approved_saloons_queryset
+
+    if request.method == "POST" and request.POST.get("action") == "indexnow":
+        salons = list(_approved_saloons_queryset())
+        urls = [indexnow.salon_url(s) for s in salons] if settings.SITE_URL else []
+        root = settings.SITE_URL.rstrip("/")
+        urls += [root + reverse(name) for name in ("landing_home", "landing_partner", "public_home")] if root else []
+        sent = indexnow.submit_urls(urls)
+        if sent:
+            messages.success(request, f"Sent {sent} pages to Bing and other IndexNow search engines.")
+        else:
+            messages.error(request, "Nothing sent (IndexNow only runs on the live site).")
+        return redirect("staffpanel:seo_check")
+
+    salons = (
+        _approved_saloons_queryset()
+        .annotate(
+            seo_gallery_count=Count("gallery_posts", filter=Q(gallery_posts__is_hidden=False), distinct=True),
+            seo_service_count=Count(
+                "services",
+                filter=Q(services__is_active=True, services__is_visible=True, services__is_deleted=False),
+                distinct=True,
+            ),
+        )
+    )
+    reports = sorted((_salon_seo_report(s) for s in salons), key=lambda r: (r["score"], r["saloon"].name or ""))
+    average = round(sum(r["score"] for r in reports) / len(reports)) if reports else 0
+    site = settings.SITE_URL.rstrip("/") or request.build_absolute_uri("/").rstrip("/")
+    return render(request, "staffpanel/seo_check.html", _staff_context(request, {
+        "active_tab": "seo_check",
+        "reports": reports,
+        "average": average,
+        "needs_work": sum(1 for r in reports if r["score"] < 80),
+        "site": site,
+        "indexnow_key": getattr(settings, "INDEXNOW_KEY", ""),
+    }))

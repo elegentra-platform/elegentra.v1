@@ -14,6 +14,9 @@ except ImportError:  # pragma: no cover - local fallback until requirements are 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SITE_URL = os.getenv("SITE_URL", "").strip().rstrip("/")
+# IndexNow (instant indexing for Bing / ChatGPT search). The key is public by design.
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "d2af7df933df1e8078e32a56d7820d2a").strip()
+INDEXNOW_ENABLED = os.getenv("INDEXNOW_ENABLED", "True").lower() == "true"
 
 # ==================================================
 # CORE
