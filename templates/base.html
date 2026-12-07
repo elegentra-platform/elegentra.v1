@@ -264,20 +264,38 @@
   {% endblock %}
 
   {% block page_nav %}
-  <nav class="group fixed bottom-0 left-0 z-40 flex w-full items-center justify-around gap-8 rounded-t-[1.75rem] rounded-b-none border-t border-[#eadfce] bg-[rgba(252,249,245,0.9)] px-6 py-4 shadow-[0_-10px_30px_rgba(74,56,30,0.10)] backdrop-blur-xl md:bottom-auto md:top-1/2 md:left-[-6px] md:h-[400px] md:w-[72px] md:-translate-y-1/2 md:flex-col md:justify-evenly md:gap-0 md:overflow-hidden md:rounded-r-[34px] md:rounded-l-none md:border md:border-l-0 md:border-[#B58C4E]/45 md:bg-[#FCF9F5]/96 md:px-2 md:py-4 md:transition-[width,box-shadow] md:duration-300 md:hover:w-[88px] md:shadow-[0_18px_44px_rgba(74,56,30,0.14),0_8px_20px_rgba(181,140,78,0.10)] md:hover:shadow-[0_22px_55px_rgba(74,56,30,0.18),0_10px_28px_rgba(181,140,78,0.14)]">
-    <a href="{{ public_home_url }}" data-geo-link class="{% if active_nav == 'home' %}text-[#B58C4E]{% else %}text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
+  <style>
+    .fx-bg, .fx-orb { display: none; }
+    @media (max-width: 767px) {
+      nav.fx-nav { height: calc(66px + env(safe-area-inset-bottom)); padding: 0 14px env(safe-area-inset-bottom) !important; gap: 0 !important; justify-content: space-around; align-items: stretch; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: visible; }
+      .fx-bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 -6px 16px rgba(74,56,30,.15)); }
+      .fx-bg path { fill: rgba(253,251,248,.98); stroke: #e4d5bf; stroke-width: 1; }
+      .fx-item { color: #8a7b66 !important; position: relative; z-index: 1; flex: 1; justify-content: flex-end !important; gap: 6px !important; padding-bottom: 11px; -webkit-tap-highlight-color: transparent; }
+      .fx-item i { transition: opacity .25s ease, transform .35s cubic-bezier(.3,1.4,.5,1); }
+      .fx-item span { transition: color .3s ease, transform .35s ease; }
+      .fx-item.is-active i { opacity: 0; transform: translateY(-14px) scale(.6); }
+      .fx-item.is-active span { color: #9c7330; font-weight: 600; }
+      .fx-orb { display: flex; position: absolute; left: 0; top: 0; z-index: 2; width: 52px; height: 52px; margin: -27px 0 0 -26px; border-radius: 50%; align-items: center; justify-content: center; color: #fff; font-size: 19px; pointer-events: none; background: linear-gradient(145deg, #e2bf73, #b4873a); box-shadow: 0 10px 22px rgba(160,118,45,.38), inset 0 1px 0 rgba(255,255,255,.45); will-change: transform; }
+      .fx-orb i { transition: opacity .18s ease, transform .3s ease; }
+      .fx-orb.swap i { opacity: 0; transform: scale(.5) rotate(-40deg); }
+    }
+  </style>
+  <nav class="fx-nav group fixed bottom-0 left-0 z-40 flex w-full items-center justify-around gap-8 rounded-t-[1.75rem] rounded-b-none border-t border-[#eadfce] bg-[rgba(252,249,245,0.9)] px-6 py-4 shadow-[0_-10px_30px_rgba(74,56,30,0.10)] backdrop-blur-xl md:bottom-auto md:top-1/2 md:left-[-6px] md:h-[400px] md:w-[72px] md:-translate-y-1/2 md:flex-col md:justify-evenly md:gap-0 md:overflow-hidden md:rounded-r-[34px] md:rounded-l-none md:border md:border-l-0 md:border-[#B58C4E]/45 md:bg-[#FCF9F5]/96 md:px-2 md:py-4 md:transition-[width,box-shadow] md:duration-300 md:hover:w-[88px] md:shadow-[0_18px_44px_rgba(74,56,30,0.14),0_8px_20px_rgba(181,140,78,0.10)] md:hover:shadow-[0_22px_55px_rgba(74,56,30,0.18),0_10px_28px_rgba(181,140,78,0.14)]">
+    <svg class="fx-bg" aria-hidden="true" preserveAspectRatio="none"><path d=""/></svg>
+    <span class="fx-orb" aria-hidden="true"><i></i></span>
+    <a href="{{ public_home_url }}" data-geo-link data-fx-icon="fa-solid fa-house" class="fx-item{% if active_nav == 'home' %} is-active text-[#B58C4E]{% else %} text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
       <i class="fa-solid fa-house text-[1.08rem] md:transition md:duration-300"></i>
       <span class="text-[11px] leading-none md:max-h-0 md:overflow-hidden md:opacity-0 md:transition-all md:duration-300 md:group-hover:max-h-4 md:group-hover:opacity-100">Home</span>
     </a>
-    <a href="{{ public_search_url }}" data-geo-link class="{% if active_nav == 'search' %}text-[#B58C4E]{% else %}text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
+    <a href="{{ public_search_url }}" data-geo-link data-fx-icon="fa-solid fa-magnifying-glass" class="fx-item{% if active_nav == 'search' %} is-active text-[#B58C4E]{% else %} text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
       <i class="fa-solid fa-magnifying-glass text-[1.08rem] md:transition md:duration-300"></i>
       <span class="text-[11px] leading-none md:max-h-0 md:overflow-hidden md:opacity-0 md:transition-all md:duration-300 md:group-hover:max-h-4 md:group-hover:opacity-100">Search</span>
     </a>
-    <a href="{{ public_favorites_url }}" data-geo-link class="{% if active_nav == 'favorites' %}text-[#B58C4E]{% else %}text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
+    <a href="{{ public_favorites_url }}" data-geo-link data-fx-icon="fa-solid fa-heart" class="fx-item{% if active_nav == 'favorites' %} is-active text-[#B58C4E]{% else %} text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
       <i class="fa-regular fa-heart text-[1.08rem] md:transition md:duration-300"></i>
       <span class="text-[11px] leading-none md:max-h-0 md:overflow-hidden md:opacity-0 md:transition-all md:duration-300 md:group-hover:max-h-4 md:group-hover:opacity-100">Favourites</span>
     </a>
-    <a href="{{ public_account_url }}" data-geo-link class="{% if active_nav == 'account' %}text-[#B58C4E]{% else %}text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
+    <a href="{{ public_account_url }}" data-geo-link data-fx-icon="fa-solid fa-user" class="fx-item{% if active_nav == 'account' %} is-active text-[#B58C4E]{% else %} text-[#8a7b66]{% endif %} flex flex-col items-center justify-center gap-1.5 text-xs md:min-h-[76px] md:w-full md:px-1 md:transition md:duration-300 md:hover:text-[#B58C4E]">
       <i class="fa-regular fa-user text-[1.08rem] md:transition md:duration-300"></i>
       <span class="text-[11px] leading-none md:max-h-0 md:overflow-hidden md:opacity-0 md:transition-all md:duration-300 md:group-hover:max-h-4 md:group-hover:opacity-100">Account</span>
     </a>
@@ -595,6 +613,114 @@
 
   {% block scripts %}{% endblock %}
 
+<script>
+(function () {
+  var nav = document.querySelector(".fx-nav");
+  if (!nav) return;
+  var mq = window.matchMedia("(max-width: 767px)");
+  var items = Array.prototype.slice.call(nav.querySelectorAll(".fx-item"));
+  var bg = nav.querySelector(".fx-bg"), path = bg.querySelector("path");
+  var orb = nav.querySelector(".fx-orb"), orbIcon = orb.querySelector("i");
+  var DEPTH = 30, HALF = 50, R = 22, SINK = 26, KEY = "fxnav-last";
+  var initial = items.findIndex(function (a) { return a.classList.contains("is-active"); });
+  var state = { x: 0, d: 0, s: 0, y: SINK }, current = initial, busy = false;
+
+  function centerOf(i) {
+    var r = items[i].getBoundingClientRect(), n = nav.getBoundingClientRect();
+    return r.left - n.left + r.width / 2;
+  }
+  function up(i) { return { x: centerOf(i), d: DEPTH, s: 1, y: 0 }; }
+  function down(x) { return { x: x, d: 0, s: 0, y: SINK }; }
+  function draw() {
+    var W = nav.clientWidth, H = nav.clientHeight, x = state.x, d = state.d;
+    var rl = d > 0.5 ? Math.max(4, Math.min(R, x - HALF)) : R, rr = d > 0.5 ? Math.max(4, Math.min(R, W - x - HALF)) : R;
+    var wl = x - Math.max(rl, x - HALF), wr = Math.min(W - rr, x + HALF) - x;
+    var p = "M0," + rl + " Q0,0 " + rl + ",0 ";
+    if (d > 0.5) {
+      p += "L" + (x - wl) + ",0 C" + (x - wl * 0.5) + ",0 " + (x - wl * 0.62) + "," + d + " " + x + "," + d +
+           " C" + (x + wr * 0.62) + "," + d + " " + (x + wr * 0.5) + ",0 " + (x + wr) + ",0 ";
+    }
+    p += "L" + (W - rr) + ",0 Q" + W + ",0 " + W + "," + rr + " L" + W + "," + H + " L0," + H + " Z";
+    bg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    path.setAttribute("d", p);
+    orb.style.transform = "translate(" + x + "px," + state.y + "px) scale(" + state.s + ")";
+  }
+  function setActive(i) { items.forEach(function (a, k) { a.classList.toggle("is-active", k === i); }); }
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  // Move the curve from its current shape to `to`; `i` is the icon that ends up active (-1 = none).
+  function animate(to, i, dur, done) {
+    var from = { x: state.x, d: state.d, s: state.s, y: state.y }, t0 = null, swapped = false;
+    if (from.s < 0.05 && i >= 0) from.x = to.x;          // rising from flat: start under the target icon
+    setActive(-1);
+    if (i >= 0 && from.s > 0.05) orb.classList.add("swap");
+    if (i >= 0 && from.s <= 0.05) orbIcon.className = items[i].dataset.fxIcon;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = ease(k);
+      ["x", "d", "s", "y"].forEach(function (key) { state[key] = from[key] + (to[key] - from[key]) * e; });
+      if (!swapped && k > .45) {
+        swapped = true;
+        if (i >= 0) { orbIcon.className = items[i].dataset.fxIcon; setActive(i); }
+        orb.classList.remove("swap");
+      }
+      draw();
+      if (k < 1) requestAnimationFrame(step); else { current = i; if (done) done(); }
+    }
+    requestAnimationFrame(step);
+  }
+  function go(href) { setTimeout(function () { busy = false; window.location.href = href; }, 50); }
+  function remember() { try { sessionStorage.setItem(KEY, String(current)); } catch (e) {} }
+
+  // Tapping a menu icon: the curve slides (or rises) to it, then the page opens.
+  items.forEach(function (a, i) {
+    a.addEventListener("click", function (e) {
+      if (!mq.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      var href = a.href;
+      animate(up(i), i, 460, function () { remember(); go(href); });
+    });
+  });
+
+  // Leaving a menu page through any other link: the circle sinks back into the bar first.
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || !mq.matches || current < 0 || busy) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || nav.contains(a) || a.target && a.target !== "_self" || a.hasAttribute("download") || a.hasAttribute("data-no-fx")) return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;   // same page / hash links
+    e.preventDefault();
+    busy = true;
+    animate(down(state.x), -1, 340, function () { remember(); go(url.href); });
+  });
+
+  function start() {
+    busy = false; orb.classList.remove("swap");
+    if (!mq.matches) { setActive(initial); return; }
+    var last = null;
+    try { last = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+    last = last === null ? null : parseInt(last, 10);
+    if (initial < 0) { state = down(nav.clientWidth / 2); current = -1; setActive(-1); draw(); return; }
+    if (last === -1) {                                   // came from a page without the curve: rise up
+      state = down(centerOf(initial)); draw(); setActive(-1);
+      setTimeout(function () { animate(up(initial), initial, 420); }, 120);
+    } else if (last !== null && last >= 0 && last !== initial && last < items.length) {  // e.g. back button: slide over
+      state = up(last); orbIcon.className = items[last].dataset.fxIcon; setActive(last); draw();
+      setTimeout(function () { animate(up(initial), initial, 460); }, 120);
+    } else {
+      state = up(initial); orbIcon.className = items[initial].dataset.fxIcon; setActive(initial); current = initial; draw();
+    }
+  }
+  window.addEventListener("pagehide", function () { if (!busy) remember(); });
+  window.addEventListener("resize", function () { if (mq.matches && !busy && current >= 0) { state = up(current); draw(); } });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) start(); });
+  start();
+})();
+</script>
 </body>
 </html>
 

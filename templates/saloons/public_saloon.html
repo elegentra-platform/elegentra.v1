@@ -189,15 +189,6 @@
     }
 
     @media (min-width: 1024px) {
-      .public-services-layout .service-card {
-        min-height: 5.75rem;
-        padding: 1rem 1.25rem !important;
-      }
-
-      .public-services-layout .service-card > div:last-child {
-        margin-top: 0.65rem;
-      }
-
       .public-services-layout.has-selection {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
@@ -230,12 +221,53 @@
         display: none !important;
       }
     }
+
+    /* Clean white page below the salon photo */
+    #publicSaloonPage { background: #fff; }
+    #publicSaloonPage > .sp-glow { display: none; }
+    @media (max-width: 767px) {
+      #publicTabsScope { padding-top: 0; }
+      #publicTabsScope .sp-panels { margin-top: 1rem; }
+      .public-tabs-shell { border-top: 0; box-shadow: 0 1px 0 #efe7dc; border-color: #efe7dc; }
+      .sv-list { margin: 0 16px; }
+      .sv-row { padding: 15px 2px; }
+      #public-tab-services .service-category-row { padding-left: 16px; padding-right: 16px; margin-bottom: .5rem; }
+    }
+
+    /* Services: simple list - name, price, select */
+    .sv-list { border-top: 1px solid #efe9e1; }
+    .sv-row { display: flex; align-items: center; gap: 14px; padding: 15px 4px; border-bottom: 1px solid #efe9e1; transition: background .2s ease; }
+    .sv-row[hidden] { display: none; }
+    .sv-row .sv-name { flex: 1; min-width: 0; margin: 0; font-size: 15.5px; font-weight: 500; color: #1f1a15; line-height: 1.35; }
+    .sv-row .sv-price { flex: none; margin: 0; font-size: 15.5px; font-weight: 500; color: #3d362d; font-variant-numeric: tabular-nums; }
+    .sv-row .sv-price s { margin-right: 6px; font-size: 13px; color: #a3988a; }
+    .sv-row.is-on { background: linear-gradient(90deg, rgba(212,176,106,.08), rgba(212,176,106,0)); }
+    .sv-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 86px; height: 34px; padding: 0; border-radius: 999px; border: 1px solid #d9bf8c; background: #fff; color: #8c6a2c; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
+    .sv-btn:hover { background: #fbf6ec; }
+    .sv-btn:active { transform: scale(.96); }
+    .sv-btn.is-on { border-color: transparent; background: linear-gradient(135deg, #d4ad5f, #b08337); color: #fff; box-shadow: 0 6px 14px rgba(176,131,55,.25); }
+    @media (min-width: 768px) {
+      .sv-row { padding: 17px 8px; }
+      .sv-row .sv-name, .sv-row .sv-price { font-size: 16.5px; }
+    }
+    .sv-btn:focus { outline: none; }
+    .sv-btn:focus-visible { box-shadow: 0 0 0 3px rgba(199,156,84,.35); }
+    /* Desktop: one list, kept narrow so name and price stay close */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .sv-list { max-width: 720px; }
+    }
+    @media (min-width: 1024px) {
+      .public-services-layout:not(.has-selection) .sv-list { max-width: 720px; }
+    }
+    .sel-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 18px 8px 6px; color: #8a7b66; font-size: 13.5px; line-height: 1.55; }
+    .sel-empty .ic { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fbf1de; color: #b8893f; font-size: 18px; margin-bottom: 4px; }
+    .sel-empty b { color: #3d2f1f; font-size: 14.5px; }
   </style>
 {% endblock %}
 
 {% block content %}
-<section id="publicSaloonPage" class="page-shell-ready relative overflow-x-clip bg-[#f5efe8]">
-  <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(232,217,194,0.55),_transparent_58%)]"></div>
+<section id="publicSaloonPage" class="page-shell-ready relative overflow-x-clip">
+  <div class="sp-glow absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(232,217,194,0.55),_transparent_58%)]"></div>
 
   <div class="relative mx-auto max-w-6xl px-0 md:px-4 md:py-6">
     <div class="premium-reveal overflow-hidden bg-[#120f0b] md:rounded-[2rem] md:shadow-[0_34px_80px_rgba(55,37,15,0.18)]">
@@ -521,7 +553,7 @@
         </div>
       </div>
 
-      <div class="mt-7 pb-24 md:mt-8 md:pb-28">
+      <div class="sp-panels mt-7 pb-24 md:mt-8 md:pb-28">
         <div id="public-tab-services" class="public-tab-panel block">
           {% if services %}
             <div id="publicServicesLayout" class="public-services-layout">
@@ -534,36 +566,27 @@
                   {% endfor %}
                 </div>
               {% endif %}
+              <div class="sv-list">
               {% for service in services %}
-                <article
-                  class="service-card rounded-[1.4rem] border border-[#eadfce] bg-white p-4 shadow-[0_16px_34px_rgba(74,56,30,0.06)] transition duration-300 md:p-5"
+                <div
+                  class="sv-row service-card"
                   data-service-card="{{ service.id }}"
                   data-service-category="{% if service.category_id %}category:{{ service.category_id }}{% else %}main:{{ service.main_category_id }}{% endif %}"
                 >
-                  <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                      <p class="text-base font-semibold text-[#1f1a15] md:text-lg">{{ service.name }}</p>
-                      <p class="mt-1.5 text-sm text-[#8a7b66]">{{ service.category_label }}</p>
-                    </div>
-                    <p class="shrink-0 text-sm font-medium text-[#7b6a54]">
-                      ₹{% if service.offer_price %}{{ service.offer_price }}{% else %}{{ service.price }}{% endif %}
-                    </p>
-                  </div>
-
-                  <div class="mt-4 flex items-center justify-end">
-                    <button
-                      type="button"
-                      class="service-toggle inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#d4b782] px-4 text-[13px] font-semibold text-[#8c6a2c] transition-all duration-200 hover:bg-[#fbf4e8] active:scale-95"
-                      data-service-id="{{ service.id }}"
-                      data-service-name="{{ service.name|escape }}"
-                      data-service-price="{% if service.offer_price %}{{ service.offer_price }}{% else %}{{ service.price }}{% endif %}"
-                      data-interest-url="{% url 'public_service_interest' slug=saloon.slug %}"
-                    >
-                      Choose
-                    </button>
-                  </div>
-                </article>
+                  <p class="sv-name">{{ service.name }}</p>
+                  <p class="sv-price">{% if service.offer_price %}<s>₹{{ service.price|floatformat:"-2g" }}</s>₹{{ service.offer_price|floatformat:"-2g" }}{% else %}₹{{ service.price|floatformat:"-2g" }}{% endif %}</p>
+                  <button
+                    type="button"
+                    class="service-toggle sv-btn"
+                    data-service-id="{{ service.id }}"
+                    data-service-name="{{ service.name|escape }}"
+                    data-service-price="{% if service.offer_price %}{{ service.offer_price }}{% else %}{{ service.price }}{% endif %}"
+                    data-interest-url="{% url 'public_service_interest' slug=saloon.slug %}"
+                    aria-pressed="false"
+                  >Select</button>
+                </div>
               {% endfor %}
+              </div>
               </div>
 
               {% if public_whatsapp_number %}
@@ -574,6 +597,11 @@
                       <p class="mt-2 text-sm font-semibold text-[#6b5b45]"><span id="desktopSelectedCount">0</span> <span id="desktopSelectedCountLabel">services selected</span></p>
                     </div>
                     <div class="my-4 h-px bg-[#eadbbf]"></div>
+                    <div id="desktopSelectedEmpty" class="sel-empty">
+                      <span class="ic"><i class="fa-regular fa-hand-pointer"></i></span>
+                      <b>Pick what you'd like</b>
+                      <span>Tap <strong style="color:#8c6a2c">Select</strong> on any service, then send your list to the salon on WhatsApp.</span>
+                    </div>
                     <div id="desktopSelectedServices" class="public-selected-list space-y-2"></div>
                     <a id="desktopConfirmInquiryButton" data-contact-track-kind="whatsapp" data-contact-track-url="{% url 'public_saloon_contact_click' slug=saloon.slug kind='whatsapp' %}" href="#" target="_blank" rel="noopener" class="hero-cta-shine mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#d0ad43] px-5 text-sm font-semibold text-[#2f271d] shadow-[0_18px_35px_rgba(160,124,38,0.22)] transition hover:-translate-y-0.5 hover:bg-[#c6a138]">
                       <i class="fa-brands fa-whatsapp text-xl" aria-hidden="true"></i>
@@ -1253,31 +1281,23 @@
 
     function setButtonState(button, active) {
       const card = document.querySelector('[data-service-card="' + button.dataset.serviceId + '"]');
-
-      if (active) {
-        button.classList.remove("border-[#d4b782]", "text-[#8c6a2c]");
-        button.classList.add("border-[#c79c54]", "bg-[#fbf3e5]", "text-[#6c4f1d]");
-        button.innerHTML = '<span class="inline-flex items-center gap-2"><i class="fa-solid fa-check text-xs"></i> Selected</span>';
-        if (card) {
-          card.classList.add("border-[#d6b780]", "bg-[#fffaf3]");
-        }
-      } else {
-        button.classList.remove("border-[#c79c54]", "bg-[#fbf3e5]", "text-[#6c4f1d]");
-        button.classList.add("border-[#d4b782]", "text-[#8c6a2c]");
-        button.textContent = "Choose";
-        if (card) {
-          card.classList.remove("border-[#d6b780]", "bg-[#fffaf3]");
-        }
-      }
+      button.classList.toggle("is-on", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.innerHTML = active ? '<i class="fa-solid fa-check text-[11px]"></i> Added' : "Select";
+      if (card) card.classList.toggle("is-on", active);
     }
 
     function renderDesktopSelection(count) {
-      const shouldShow = count > 0 && !!desktopSelectedServices;
+      // On desktop the box always shows, so the right side is never empty.
+      const shouldShow = !!desktopSelectedServices;
+      const emptyState = document.getElementById("desktopSelectedEmpty");
+      if (emptyState) emptyState.style.display = count ? "none" : "";
       if (publicServicesLayout) {
         publicServicesLayout.classList.toggle("has-selection", shouldShow);
       }
       if (desktopSelectedCount) desktopSelectedCount.textContent = count;
       if (desktopSelectedCountLabel) desktopSelectedCountLabel.textContent = count === 1 ? "service selected" : "services selected";
+      if (desktopSelectedCount && desktopSelectedCount.parentElement) desktopSelectedCount.parentElement.style.display = count ? "" : "none";
       if (!desktopSelectedServices) return;
 
       desktopSelectedServices.innerHTML = "";
@@ -1291,7 +1311,7 @@
 
         const price = document.createElement("span");
         price.className = "shrink-0 text-xs font-semibold text-[#8c6a2c]";
-        price.textContent = "₹" + item.price;
+        price.textContent = "₹" + Number(item.price).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
         row.appendChild(name);
         row.appendChild(price);
@@ -1318,7 +1338,7 @@
         name.textContent = item.name;
         const price = document.createElement("p");
         price.className = "text-xs text-[#6A6A6A]";
-        price.textContent = "₹" + item.price;
+        price.textContent = "₹" + Number(item.price).toLocaleString("en-IN", { maximumFractionDigits: 2 });
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "shrink-0 text-xs font-semibold text-[#A47A38]";
