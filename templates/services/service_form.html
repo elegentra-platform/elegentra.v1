@@ -37,6 +37,17 @@
       >
     </div>
 
+    <!-- Time taken -->
+    <div>
+      <label class="block text-sm font-medium mb-1">Time taken <span class="font-normal text-gray-500">(shown to customers)</span></label>
+      <select name="duration_minutes" class="w-full border rounded-lg px-3 py-2">
+        <option value="">Not set</option>
+        {% for minutes, label in duration_choices %}
+          <option value="{{ minutes }}" {% if service and service.duration_minutes == minutes %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
     <!-- Category Select -->
     <div>
       <label class="block text-sm font-medium mb-1">Category</label>

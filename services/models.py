@@ -134,6 +134,12 @@ class Service(models.Model):
         help_text="Optional discounted price"
     )
 
+    duration_minutes = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        help_text="How long the service usually takes, in minutes (shown to customers)",
+    )
+
     image = models.ImageField(
         upload_to="services/images/",
         null=True,
@@ -198,6 +204,17 @@ class Service(models.Model):
     def __str__(self):
         return f"{self.name} – {self.saloon.name}"
 
+
+    @property
+    def duration_label(self):
+        """'45 min', '1 hr', '1 hr 30 min' - or '' when not set."""
+        minutes = self.duration_minutes or 0
+        if minutes <= 0:
+            return ""
+        hours, mins = divmod(minutes, 60)
+        if not hours:
+            return f"{mins} min"
+        return f"{hours} hr" + (f" {mins} min" if mins else "")
 
     @property
     def category_label(self):

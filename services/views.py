@@ -10,6 +10,18 @@ from .models import Service, ServiceCategory
 from .category_choices import category_choice_context, category_choice_value, resolve_category_choice
 
 
+DURATION_CHOICES = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300]
+
+
+def _parse_duration(value):
+    """Minutes from the form, or None. Ignores anything out of range."""
+    try:
+        minutes = int(value)
+    except (TypeError, ValueError):
+        return None
+    return minutes if 5 <= minutes <= 600 else None
+
+
 @login_required
 def service_list(request):
     saloon = get_object_or_404(Saloon, owner=request.user)
@@ -51,6 +63,7 @@ def service_create(request):
         description = request.POST.get("description", "")
         offer_price = request.POST.get("offer_price") or None
         is_visible = request.POST.get("is_visible") == "on"
+        duration_minutes = _parse_duration(request.POST.get("duration_minutes"))
 
         if not name or not price:
             messages.error(request, "Name and price are required.")
@@ -88,6 +101,7 @@ def service_create(request):
             category=category,
             main_category=main_category,
             description=description,
+            duration_minutes=duration_minutes,
             is_visible=is_visible,
             is_active=True,
             added_during_onboarding=False,
@@ -105,6 +119,7 @@ def service_create(request):
 
     return render(request, "services/service_form.html", {
         "saloon": saloon,
+        "duration_choices": [(m, Service(duration_minutes=m).duration_label) for m in DURATION_CHOICES],
         "main_categories": main_categories,
         "own_pending_categories": own_pending_categories,
         "active_tab": "mysaloon" if from_gallery else "services",
@@ -130,8 +145,11 @@ def service_edit(request, service_id):
     if request.method == "POST":
         service.name = request.POST.get("name", service.name)
         service.price = request.POST.get("price", service.price)
-        service.offer_price = request.POST.get("offer_price") or None
+        if "offer_price" in request.POST:
+            service.offer_price = request.POST.get("offer_price") or None
         service.description = request.POST.get("description", service.description)
+        if "duration_minutes" in request.POST:
+            service.duration_minutes = _parse_duration(request.POST.get("duration_minutes"))
         service.is_visible = request.POST.get("is_visible") == "on"
 
         category_choice = request.POST.get("category")
@@ -153,6 +171,7 @@ def service_edit(request, service_id):
 
     return render(request, "services/service_form.html", {
         "saloon": saloon,
+        "duration_choices": [(m, Service(duration_minutes=m).duration_label) for m in DURATION_CHOICES],
         "service": service,
         "main_categories": main_categories,
         "own_pending_categories": own_pending_categories,

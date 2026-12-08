@@ -230,25 +230,36 @@
       #publicTabsScope .sp-panels { margin-top: 1rem; }
       .public-tabs-shell { border-top: 0; box-shadow: 0 1px 0 #efe7dc; border-color: #efe7dc; }
       .sv-list { margin: 0 16px; }
-      .sv-row { padding: 15px 2px; }
+      .sv-row { padding: 18px 2px 16px; }
+      .sv-row .sv-name, .sv-row .sv-price { font-size: 17.5px; }
+      .sv-desc { font-size: 13.5px; } .sv-time { font-size: 13px; }
+      .sv-sub { gap: 10px; }
       #public-tab-services .service-category-row { padding-left: 16px; padding-right: 16px; margin-bottom: .5rem; }
     }
 
     /* Services: simple list - name, price, select */
-    .sv-list { border-top: 1px solid #efe9e1; }
-    .sv-row { display: flex; align-items: center; gap: 14px; padding: 15px 4px; border-bottom: 1px solid #efe9e1; transition: background .2s ease; }
+    .sv-list { border-top: 1px dashed #e4dccf; }
+    .sv-row { display: block; padding: 22px 4px 20px; border-bottom: 1px dashed #e4dccf; transition: background .2s ease; }
     .sv-row[hidden] { display: none; }
-    .sv-row .sv-name { flex: 1; min-width: 0; margin: 0; font-size: 15.5px; font-weight: 500; color: #1f1a15; line-height: 1.35; }
-    .sv-row .sv-price { flex: none; margin: 0; font-size: 15.5px; font-weight: 500; color: #3d362d; font-variant-numeric: tabular-nums; }
+    .sv-top { display: flex; align-items: baseline; gap: 10px; }
+    .sv-row .sv-name { flex: none; max-width: 68%; margin: 0; font-size: 20px; font-weight: 700; color: #16120e; line-height: 1.25; letter-spacing: -.01em; }
+    .sv-dots { flex: 1; min-width: 18px; border-bottom: 1px dotted #a89c8a; transform: translateY(-5px); opacity: .8; }
+    .sv-row .sv-price { flex: none; margin: 0; font-size: 20px; font-weight: 700; color: #16120e; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .sv-sub { display: flex; align-items: center; gap: 14px; margin-top: 8px; min-height: 32px; }
+    .sv-desc { min-width: 0; font-size: 14.5px; color: #6f665b; line-height: 1.45; }
+    .sv-time { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #b8893f; white-space: nowrap; }
+    .sv-time i { font-size: 12px; }
+    .sv-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 3px; }
+    .sv-sub .sv-btn { margin-left: auto; }
     .sv-row .sv-price s { margin-right: 6px; font-size: 13px; color: #a3988a; }
     .sv-row.is-on { background: linear-gradient(90deg, rgba(212,176,106,.08), rgba(212,176,106,0)); }
-    .sv-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 86px; height: 34px; padding: 0; border-radius: 999px; border: 1px solid #d9bf8c; background: #fff; color: #8c6a2c; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
+    .sv-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 84px; height: 32px; padding: 0; border-radius: 999px; border: 1px solid #d9bf8c; background: #fff; color: #8c6a2c; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
     .sv-btn:hover { background: #fbf6ec; }
     .sv-btn:active { transform: scale(.96); }
     .sv-btn.is-on { border-color: transparent; background: linear-gradient(135deg, #d4ad5f, #b08337); color: #fff; box-shadow: 0 6px 14px rgba(176,131,55,.25); }
     @media (min-width: 768px) {
-      .sv-row { padding: 17px 8px; }
-      .sv-row .sv-name, .sv-row .sv-price { font-size: 16.5px; }
+      .sv-row { padding: 24px 6px 22px; }
+      .sv-row .sv-name, .sv-row .sv-price { font-size: 21px; }
     }
     .sv-btn:focus { outline: none; }
     .sv-btn:focus-visible { box-shadow: 0 0 0 3px rgba(199,156,84,.35); }
@@ -575,8 +586,15 @@
                   data-service-card="{{ service.id }}"
                   data-service-category="{% if service.category_id %}category:{{ service.category_id }}{% else %}main:{{ service.main_category_id }}{% endif %}"
                 >
-                  <p class="sv-name">{{ service.name }}</p>
-                  <p class="sv-price">{% if service.offer_price %}<s>₹{{ service.price|floatformat:"-2g" }}</s>₹{{ service.offer_price|floatformat:"-2g" }}{% else %}₹{{ service.price|floatformat:"-2g" }}{% endif %}</p>
+                  <div class="sv-top">
+                    <p class="sv-name">{{ service.name }}</p>
+                    <span class="sv-dots" aria-hidden="true"></span>
+                    <p class="sv-price">{% if service.offer_price %}<s>₹{{ service.price|floatformat:"-2g" }}</s>₹{{ service.offer_price|floatformat:"-2g" }}{% else %}₹{{ service.price|floatformat:"-2g" }}{% endif %}</p>
+                  </div>
+                  <div class="sv-sub">
+                  <div class="sv-meta">
+                  {% if service.duration_label %}<span class="sv-time"><i class="fa-regular fa-clock"></i>{{ service.duration_label }}</span>{% endif %}
+                  </div>
                   <button
                     type="button"
                     class="service-toggle sv-btn"
@@ -586,6 +604,7 @@
                     data-interest-url="{% url 'public_service_interest' slug=saloon.slug %}"
                     aria-pressed="false"
                   >Select</button>
+                  </div>
                 </div>
               {% endfor %}
               </div>

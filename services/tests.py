@@ -60,6 +60,39 @@ class ServiceCategorySelectionTests(TestCase):
         self.assertEqual(service.category_label, "Haircut & Styling")
 
 
+class ServiceDurationTests(ServiceCategorySelectionTests):
+    def test_duration_label_formats(self):
+        cases = {None: "", 0: "", 30: "30 min", 60: "1 hr", 90: "1 hr 30 min", 120: "2 hr"}
+        for minutes, label in cases.items():
+            self.assertEqual(Service(duration_minutes=minutes).duration_label, label)
+
+    def test_create_and_edit_save_time(self):
+        self.client.force_login(self.owner)
+        self.client.post(reverse("service_create"), {
+            "name": "Signature cut", "price": "650", "category": f"category:{self.approved.id}",
+            "duration_minutes": "45", "is_visible": "on",
+        })
+        service = Service.objects.get(name="Signature cut")
+        self.assertEqual(service.duration_minutes, 45)
+
+        service.offer_price = "600.00"
+        service.save()
+        self.client.post(reverse("service_edit", args=[service.id]), {
+            "name": "Signature cut", "price": "650", "category": f"category:{self.approved.id}",
+            "duration_minutes": "", "is_visible": "on",
+        })
+        service.refresh_from_db()
+        self.assertIsNone(service.duration_minutes)
+        self.assertEqual(str(service.offer_price), "600.00")  # form has no offer field, so it is kept
+
+    def test_bad_duration_is_ignored(self):
+        self.client.force_login(self.owner)
+        self.client.post(reverse("service_create"), {
+            "name": "Odd", "price": "100", "category": f"category:{self.approved.id}", "duration_minutes": "9999",
+        })
+        self.assertIsNone(Service.objects.get(name="Odd").duration_minutes)
+
+
 class StaffCategoryAndServiceReviewTests(TestCase):
     def setUp(self):
         User = get_user_model()
